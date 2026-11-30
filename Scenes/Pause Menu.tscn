@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dpbtcbt1qdpb1" path="res://Scripts/pause_menu.gd" id="1_02jrc"]
 [ext_resource type="Theme" uid="uid://cahivcytun74k" path="res://Scenes/menu.tres" id="2_1p8f4"]
 [ext_resource type="PackedScene" uid="uid://stsnnq3h5rix" path="res://Scenes/animated_button.tscn" id="3_64b2t"]
+[ext_resource type="PackedScene" path="res://Scenes/Settings Menu.tscn" id="4_settings"]
 
 [node name="Control" type="Control" unique_id=1006839100]
 layout_mode = 3
@@ -49,5 +50,12 @@ layout_mode = 2
 text = "Return To Main Men
 "
 
+[node name="SettingsMenu" parent="." instance=ExtResource("4_settings")]
+visible = false
+layout_mode = 1
+overlay_mode = true
+
 [connection signal="pressed" from="Panel/VBoxContainer/Resume" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="Panel/VBoxContainer/Settings" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="Panel/VBoxContainer/Return" to="." method="_on_return_pressed"]
+[connection signal="back_pressed" from="SettingsMenu" to="." method="_on_settings_back_pressed"]

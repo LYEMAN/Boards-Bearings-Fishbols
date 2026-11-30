@@ -13,9 +13,13 @@ const UPGRADE_SCENE_PATH := "res://Scenes/upgrade_screen.tscn"
 @onready var skating_button: Button = $SceneSwitcher/HBoxContainer/SkatingButton
 @onready var day_timer: Timer = $DayTimer
 @onready var day_timer_label: Label = $SceneSwitcher/HBoxContainer/DayTimerLabel
+@onready var pause_layer: CanvasLayer = $PauseLayer
+@onready var pause_menu: Control = $PauseLayer/PauseMenu
 
 
 func _ready() -> void:
+	get_tree().paused = false
+	pause_layer.visible = false
 	OrderManager.clear_orders()
 	OrderManager.paused = false
 	PlayerData.sync_to_order_manager()
@@ -27,6 +31,19 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_update_timer_label()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") and (cooking.visible or skating.visible):
+		get_viewport().set_input_as_handled()
+		_set_paused(true)
+
+
+func _set_paused(paused: bool) -> void:
+	pause_layer.visible = paused
+	get_tree().paused = paused
+	if paused and pause_menu.has_method("play_slide_in"):
+		pause_menu.play_slide_in()
 
 
 func show_scene(scene: Node2D) -> void:
@@ -64,7 +81,12 @@ func _on_skating_button_pressed() -> void:
 	show_scene(skating)
 
 
+func _on_pause_menu_resume_requested() -> void:
+	_set_paused(false)
+
+
 func _on_day_timer_timeout() -> void:
+	_set_paused(false)
 	PlayerData.sync_from_order_manager()
 	OrderManager.clear_orders()
 	OrderManager.paused = true
