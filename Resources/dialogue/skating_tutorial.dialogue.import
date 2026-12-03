@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://fsv6wld6epex"
+path="res://.godot/imported/skating_tutorial.dialogue-ce69273b18e4486923f869e1611c913e.tres"
+
+[deps]
+
+source_file="res://Resources/dialogue/skating_tutorial.dialogue"
+dest_files=["res://.godot/imported/skating_tutorial.dialogue-ce69273b18e4486923f869e1611c913e.tres"]
+
+[params]
+
+defaults=true

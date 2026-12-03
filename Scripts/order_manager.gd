@@ -65,6 +65,27 @@ func create_random_order(customer_name: String, customer_color: Color) -> Order:
 	return order
 
 
+## Creates an already-bagged (READY) order with specific items (e.g. for the skating tutorial).
+func create_ready_order(customer_name: String, customer_color: Color, items_dict: Dictionary, delivery_seconds: float = 120.0) -> Order:
+	var order := Order.new()
+	order.id = _next_id
+	_next_id += 1
+	order.customer_name = customer_name
+	order.customer_color = customer_color
+	order.items = items_dict.duplicate()
+	order.wait_time_total = 30.0
+	order.wait_time_left = 30.0
+	order.delivery_time_total = delivery_seconds
+	order.delivery_time_left = delivery_seconds
+	order.quality = 1.0
+	order.state = Order.State.READY
+	orders.append(order)
+	order_created.emit(order)
+	order_accepted.emit(order)
+	order_ready.emit(order)
+	return order
+
+
 func accept(order: Order) -> void:
 	if order.state != Order.State.PENDING:
 		return

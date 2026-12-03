@@ -65,3 +65,8 @@ func _on_reset_park_button_pressed() -> void:
 func _update_day_button_text() -> void:
 	if reset_park_button:
 		reset_park_button.text = "New Day: Reset Park (Day %d)" % current_day
+
+
+func _on_tutorial_button_pressed() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://Scenes/skating_tutorial.tscn")

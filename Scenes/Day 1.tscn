@@ -36,6 +36,12 @@ layout_mode = 2
 focus_mode = 0
 text = "New Day (Reset Skatepark)"
 
+[node name="TutorialButton" type="Button" parent="SceneSwitcher/HBoxContainer"]
+layout_mode = 2
+focus_mode = 0
+text = "Skating Tutorial"
+
 [connection signal="pressed" from="SceneSwitcher/HBoxContainer/CookingButton" to="." method="_on_cooking_button_pressed"]
 [connection signal="pressed" from="SceneSwitcher/HBoxContainer/SkatingButton" to="." method="_on_skating_button_pressed"]
 [connection signal="pressed" from="SceneSwitcher/HBoxContainer/ResetParkButton" to="." method="_on_reset_park_button_pressed"]
+[connection signal="pressed" from="SceneSwitcher/HBoxContainer/TutorialButton" to="." method="_on_tutorial_button_pressed"]

@@ -41,6 +41,7 @@ offset_left = -20000.0
 offset_top = 93.0
 offset_right = 20000.0
 offset_bottom = 128.0
+color = Color(0.42, 0.44, 0.47, 1)
 
 [node name="ColorRect2" type="ColorRect" parent="." unique_id=607918499]
 z_index = -2
@@ -75,8 +76,8 @@ offset_right = 505.0
 offset_bottom = 29.0
 color = Color(1, 0, 0, 1)
 
-[node name="StairSets" type="Node2D" parent="."]
+[node name="StairSets" type="Node2D" parent="." unique_id=511689139]
 
-[node name="Rails" type="Node2D" parent="."]
+[node name="Rails" type="Node2D" parent="." unique_id=188741491]
 
-[node name="Obstacles" type="Node2D" parent="."]
+[node name="Obstacles" type="Node2D" parent="." unique_id=829917302]
