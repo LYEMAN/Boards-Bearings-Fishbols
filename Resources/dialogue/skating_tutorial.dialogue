@@ -1,0 +1,26 @@
+~ intro
+Emi: Do you even know how to ride a board?
+AJ: Well Jay taught me a little when I was a kid, I’m not so sure how that’ll hold up today…
+Emi: Try moving around, see if you’re still familiar.
+=> END
+
+~ after_push
+Emi: Nice, you at least have a good foundation.
+Emi: Know any tricks?
+AJ: I’ll give it a try..
+=> END
+
+~ after_trick
+Emi: A little sketchy but I’ll take it.
+Emi: You ever try stringing together a line? Creating a little combo?
+=> END
+
+~ after_combo
+AJ: I didn’t even know I could do that.
+Emi: Woah, Jay would love to see this.
+Emi: Now time for something a little different.
+Emi: Here, take this.
+AJ: Are these… fishballs?
+Emi: There’s a guy a little bit of a ways from here, he needs those fishballs ASAP. He’ll pay a bit if he sees a good line. I don’t know if Jay initiated you but that's how all of this works.
+AJ: What?
+=> END
