@@ -51,6 +51,8 @@ signal body_exited_oil(body: Node2D)
 	set(value):
 		heat = value
 		_update_bubbles()
+## Multiplier on how long food stays golden before burning (from Higher Quality Oil upgrade).
+@export var burn_window_multiplier: float = 1.0
 
 @export_group("Bubbles")
 @export var bubbles_enabled: bool = true

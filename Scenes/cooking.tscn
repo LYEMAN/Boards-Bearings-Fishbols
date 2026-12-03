@@ -3,20 +3,21 @@
 [ext_resource type="PackedScene" uid="uid://bwlpu4fhfqjk1" path="res://Scenes/wok.tscn" id="1_0xm2m"]
 [ext_resource type="Script" uid="uid://drrvgjudqq8ot" path="res://Scripts/main.gd" id="1_h2yge"]
 [ext_resource type="Script" uid="uid://cb1yfdi8jxo0u" path="res://Scripts/stove.gd" id="3_stove"]
-[ext_resource type="Script" uid="uid://cmml0q25p578w" path="res://Scripts/serving_tray.gd" id="4_tray"]
 [ext_resource type="Script" uid="uid://befdokuu6m7xt" path="res://Scripts/trash_bin.gd" id="5_trash"]
 [ext_resource type="Script" uid="uid://b71r2pfy1jb28" path="res://Scripts/stirrer.gd" id="6_stir"]
 [ext_resource type="Script" uid="uid://iqgpya8dmfom" path="res://Scripts/kitchen_input.gd" id="7_input"]
 [ext_resource type="Script" uid="uid://br1ef1r2rbh5i" path="res://Scripts/customer_spawner.gd" id="8_spawner"]
 [ext_resource type="Script" uid="uid://baqfjag33xivu" path="res://Scripts/cooking_hud.gd" id="9_hud"]
 [ext_resource type="Script" uid="uid://cv2ppcwpmr1jc" path="res://Scripts/ingredient_shelf.gd" id="10_shelf"]
+[ext_resource type="Script" uid="uid://dynju0ev6f56w" path="res://Scripts/prep_station.gd" id="11_prep"]
+[ext_resource type="Script" uid="uid://4swiff01pcle" path="res://Scripts/serving_container.gd" id="12_serve"]
+[ext_resource type="Script" uid="uid://ei58dtv67y0q" path="res://Scripts/prep_board.gd" id="13_board"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_counter"]
 size = Vector2(4500, 200)
 
 [node name="main" type="Node2D" unique_id=762239492]
 script = ExtResource("1_h2yge")
-debug_day = 2
 
 [node name="Background" type="Node2D" parent="." unique_id=1017725462]
 
@@ -72,10 +73,46 @@ position = Vector2(570, 738)
 script = ExtResource("3_stove")
 oil_node = NodePath("../Wok/oil")
 
-[node name="ServingTray" type="Node2D" parent="." unique_id=1706536522]
+[node name="PlasticCup" type="Node2D" parent="." unique_id=436332717]
 z_index = -1
-position = Vector2(1550, 760)
-script = ExtResource("4_tray")
+position = Vector2(1260, 760)
+script = ExtResource("12_serve")
+
+[node name="PaperBag" type="Node2D" parent="." unique_id=1683665300]
+z_index = -1
+position = Vector2(1470, 760)
+script = ExtResource("12_serve")
+kind = 1
+
+[node name="SkewerStand" type="Node2D" parent="." unique_id=2026896912]
+z_index = -1
+position = Vector2(1680, 760)
+script = ExtResource("12_serve")
+kind = 2
+
+[node name="BatterBowl" type="Node2D" parent="." unique_id=924297013]
+z_index = -1
+position = Vector2(-180, 440)
+script = ExtResource("11_prep")
+
+[node name="PrepBoard" type="Node2D" parent="." unique_id=1829609610]
+z_index = -1
+position = Vector2(1500, 230)
+script = ExtResource("13_board")
+
+[node name="SugarBowl" type="Node2D" parent="." unique_id=1963244856]
+z_index = -1
+position = Vector2(1340, 480)
+script = ExtResource("11_prep")
+kind = 1
+unlock_day = 4
+
+[node name="LumpiaBoard" type="Node2D" parent="." unique_id=1277034536]
+z_index = -1
+position = Vector2(1660, 480)
+script = ExtResource("11_prep")
+kind = 2
+unlock_day = 4
 
 [node name="TrashBin" type="Node2D" parent="." unique_id=19925432]
 z_index = -1
@@ -105,19 +142,23 @@ script = ExtResource("10_shelf")
 z_index = 5
 script = ExtResource("6_stir")
 
-[node name="KitchenInput" type="Node2D" parent="." unique_id=507496569 node_paths=PackedStringArray("item_parent", "tray", "trash", "stirrer")]
+[node name="KitchenInput" type="Node2D" parent="." unique_id=507496569 node_paths=PackedStringArray("item_parent", "trash", "stirrer", "oil", "prep_board", "skewer_stand")]
 script = ExtResource("7_input")
 item_parent = NodePath("../Food")
-tray = NodePath("../ServingTray")
 trash = NodePath("../TrashBin")
 stirrer = NodePath("../Stirrer")
+oil = NodePath("../Wok/oil")
+prep_board = NodePath("../PrepBoard")
+skewer_stand = NodePath("../SkewerStand")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=913509650]
 position = Vector2(575, 180)
 zoom = Vector2(0.4, 0.4)
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1121089335 node_paths=PackedStringArray("kitchen", "tray", "stove")]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1121089335 node_paths=PackedStringArray("kitchen", "stove", "plastic_cup", "paper_bag", "skewer_stand")]
 script = ExtResource("9_hud")
 kitchen = NodePath("../KitchenInput")
-tray = NodePath("../ServingTray")
 stove = NodePath("../Stove")
+plastic_cup = NodePath("../PlasticCup")
+paper_bag = NodePath("../PaperBag")
+skewer_stand = NodePath("../SkewerStand")

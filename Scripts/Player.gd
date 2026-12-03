@@ -140,6 +140,8 @@ const COMBO_TIER_SFX := {
 @export var rail_speed_boost: float = 120.0
 @export var max_grind_speed: float = 640.0
 @export var grind_friction: float = 4.0
+## Extra forward acceleration while grinding a rail (from Waxxed out Bottom Deck upgrade).
+@export var rail_acceleration: float = 0.0
 @export var grind_points_per_second: float = 30.0
 @export var grind_flick_cooldown_time: float = 0.25
 
@@ -196,6 +198,9 @@ var gesture := TrickGestureRecognizer.new()
 ## Each repeat of the same trick in one combo is worth this fraction of the previous one.
 @export_range(0.0, 1.0) var repeat_decay: float = 0.5
 @export var max_combo_multiplier: float = 4.0
+## Seconds of continuous ground movement before `continue_push` starts playing.
+## Bonus multiplier applied to trick points (from Sticker Bomb upgrade).
+@export var trick_point_multiplier: float = 1.0
 ## Seconds of riding/idling on the ground without doing a trick before the combo ends.
 @export var combo_idle_timeout: float = 3.0
 @export var bail_duration: float = 0.55
@@ -676,7 +681,10 @@ func _process_grind(delta: float) -> void:
 	# SLIDE ALONG THE RAIL
 	var slope_angle: float = current_rail.get_slope_angle()
 	velocity.x += sin(slope_angle) * gravity * 0.65 * delta
-	velocity.x = move_toward(velocity.x, 0.0, grind_friction * delta)
+	if rail_acceleration > 0.0:
+		velocity.x += facing_direction * rail_acceleration * delta
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, grind_friction * delta)
 	velocity.x = clampf(velocity.x, -max_grind_speed, max_grind_speed)
 	if absf(velocity.x) > 10.0:
 		facing_direction = signf(velocity.x)
@@ -870,7 +878,7 @@ func _stop_rail_sfx() -> void:
 
 func _add_trick(trick_name: String) -> void:
 	var uses: int = combo_tricks.count(trick_name)
-	var points: float = TRICK_POINTS.get(trick_name, 10) * pow(repeat_decay, uses)
+	var points: float = TRICK_POINTS.get(trick_name, 10) * pow(repeat_decay, uses) * trick_point_multiplier
 	combo_tricks.append(trick_name)
 	combo_raw_points += points
 	combo_active = true

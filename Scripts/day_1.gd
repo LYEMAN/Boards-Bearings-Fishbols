@@ -2,6 +2,9 @@ extends Node2D
 
 const UPGRADE_SCENE_PATH := "res://Scenes/upgrade_screen.tscn"
 
+## Campaign day for this scene (1-9). 0 = use PlayerData.day.
+@export_range(0, 9) var day_number: int = 0
+
 @onready var cooking: Node2D = $Cooking
 @onready var skating: SkatingArea = $Skating
 @onready var cooking_hud: CookingHUD = $Cooking/HUD
@@ -11,23 +14,16 @@ const UPGRADE_SCENE_PATH := "res://Scenes/upgrade_screen.tscn"
 @onready var skater: CharacterBody2D = $Skating/Node2D/CharacterBody2D
 @onready var cooking_button: Button = $SceneSwitcher/HBoxContainer/CookingButton
 @onready var skating_button: Button = $SceneSwitcher/HBoxContainer/SkatingButton
-<<<<<<< HEAD
-@onready var reset_park_button: Button = $SceneSwitcher/HBoxContainer/ResetParkButton
-
-var current_day: int = 1
-
-
-func _ready() -> void:
-	_update_day_button_text()
-=======
 @onready var day_timer: Timer = $DayTimer
 @onready var day_timer_label: Label = $SceneSwitcher/HBoxContainer/DayTimerLabel
-<<<<<<< Updated upstream
-=======
 @onready var reset_park_button: Button = $SceneSwitcher/HBoxContainer/ResetParkButton
 
 var current_day: int = 1
->>>>>>> Stashed changes
+
+
+func _enter_tree() -> void:
+	var active_day: int = day_number if day_number > 0 else maxi(PlayerData.day, 1)
+	FoodCatalog.day_override = active_day
 
 
 func _ready() -> void:
@@ -36,25 +32,18 @@ func _ready() -> void:
 	PlayerData.sync_to_order_manager()
 	PlayerData.apply_stats_to_stove(stove)
 	PlayerData.apply_stats_to_player(skater)
-<<<<<<< Updated upstream
->>>>>>> origin/cooking-unlocks-and-stirrer
-	show_scene(cooking)
-	_update_timer_label()
-=======
+	current_day = day_number if day_number > 0 else maxi(PlayerData.day, 1)
+	if skating and current_day > 1:
+		skating.regenerate_park(current_day, false)
+
 	_update_day_button_text()
 	show_scene(cooking)
 	_update_timer_label()
 
-
-func _process(_delta: float) -> void:
-	_update_timer_label()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
-		show_scene(skating if cooking.visible else cooking)
-		get_viewport().set_input_as_handled()
->>>>>>> Stashed changes
+	if current_day in [2, 4, 5, 7] and cooking:
+		var tutorial := FoodTutorial.new()
+		add_child(tutorial)
+		tutorial.start(current_day, cooking, day_timer)
 
 
 func _process(_delta: float) -> void:
@@ -93,7 +82,7 @@ func _update_timer_label() -> void:
 	var seconds_left: int = ceili(day_timer.time_left)
 	var mins: int = seconds_left / 60
 	var secs: int = seconds_left % 60
-	day_timer_label.text = "Day %d | %02d:%02d" % [PlayerData.day, mins, secs]
+	day_timer_label.text = "Day %d | %02d:%02d" % [current_day, mins, secs]
 
 
 func _on_cooking_button_pressed() -> void:
@@ -104,19 +93,14 @@ func _on_skating_button_pressed() -> void:
 	show_scene(skating)
 
 
-<<<<<<< HEAD
-=======
 func _on_day_timer_timeout() -> void:
 	PlayerData.sync_from_order_manager()
 	OrderManager.clear_orders()
 	OrderManager.paused = true
 	PlayerData.save_data()
 	get_tree().change_scene_to_file(UPGRADE_SCENE_PATH)
-<<<<<<< Updated upstream
-=======
 
 
->>>>>>> origin/cooking-unlocks-and-stirrer
 func _on_reset_park_button_pressed() -> void:
 	current_day += 1
 	_update_day_button_text()
@@ -129,7 +113,3 @@ func _on_reset_park_button_pressed() -> void:
 func _update_day_button_text() -> void:
 	if reset_park_button:
 		reset_park_button.text = "New Day: Reset Park (Day %d)" % current_day
-<<<<<<< HEAD
-=======
->>>>>>> Stashed changes
->>>>>>> origin/cooking-unlocks-and-stirrer

@@ -1,52 +1,68 @@
 class_name Stove
 extends Node2D
-## The burner under the wok. The player picks a heat level; the oil temperature slowly
-## moves toward it, and dropping in cold raw food cools the oil down a little.
+## The burner under the wok. A rotary knob (0.0 .. 1.0) sets the target heat;
+## the oil temperature slowly moves toward it, and raw food cools the oil slightly.
 ## The oil's `heat` (cooking speed multiplier) is the current temperature.
 
-signal level_changed(level: Level)
+signal knob_changed(value: float)
 
-enum Level { OFF, LOW, MEDIUM, HIGH }
-const LEVEL_NAMES := ["Off", "Low", "Medium", "High"]
+const SFX_LOWMED_FRYING: AudioStream = preload("res://Sounds/lowmed_frying.mp3")
+const SFX_HIGH_FRYING: AudioStream = preload("res://Sounds/high_frying.mp3")
 
 @export var oil_node: Node2D
-## Target oil heat for Off / Low / Medium / High. 1.0 = the cook times written in FoodData.
-@export var level_heat := PackedFloat32Array([0.0, 0.55, 1.0, 1.7])
-@export var start_level: Level = Level.MEDIUM
+## Oil heat at full knob (1.0). 1.0 = normal medium cook times written in FoodData.
+@export var max_heat: float = 1.7
+@export_range(0.0, 1.0) var start_knob: float = 0.6
 @export var start_temperature: float = 0.7
+## Oil temperature threshold at which frying audio swaps from low/med to high.
+@export var high_heat_threshold: float = 1.25
 ## Heat gained / lost per second while moving toward the target.
 @export var heat_up_rate: float = 0.25
 @export var cool_down_rate: float = 0.15
 @export var burner_width: float = 320.0
 
-var level: Level = Level.MEDIUM
+
+var knob_value: float = 0.6
 var temperature: float = 0.0
 var _time: float = 0.0
+var _lowmed_sfx: AudioStreamPlayer
+var _high_sfx: AudioStreamPlayer
 
 
 func _ready() -> void:
-	level = start_level
+	knob_value = clampf(start_knob, 0.0, 1.0)
 	temperature = start_temperature
+	_lowmed_sfx = AudioStreamPlayer.new()
+	_lowmed_sfx.stream = SFX_LOWMED_FRYING
+	_lowmed_sfx.finished.connect(func(): if _should_play_lowmed(): _lowmed_sfx.play())
+	add_child(_lowmed_sfx)
+
+	_high_sfx = AudioStreamPlayer.new()
+	_high_sfx.stream = SFX_HIGH_FRYING
+	_high_sfx.volume_db = -10.0
+	_high_sfx.finished.connect(func(): if _should_play_high(): _high_sfx.play())
+	add_child(_high_sfx)
+
 	if oil_node:
 		oil_node.body_entered_oil.connect(_on_body_entered_oil)
 		oil_node.heat = temperature
 
 
-func set_level(new_level: Level) -> void:
-	new_level = clampi(new_level, Level.OFF, Level.HIGH) as Level
-	if new_level == level:
+func set_knob(value: float) -> void:
+	var clamped: float = clampf(value, 0.0, 1.0)
+	if is_equal_approx(clamped, knob_value):
 		return
-	level = new_level
-	level_changed.emit(level)
+	knob_value = clamped
+	knob_changed.emit(knob_value)
 
 
 func get_target_heat() -> float:
-	return level_heat[level]
+	return knob_value * max_heat
 
 
 ## 0..1 for UI bars (1 = as hot as High gets).
 func get_temperature_ratio() -> float:
-	return clampf(temperature / level_heat[Level.HIGH], 0.0, 1.0)
+	return clampf(temperature / maxf(max_heat, 0.01), 0.0, 1.0)
 
 
 func get_temperature_label() -> String:
@@ -54,7 +70,7 @@ func get_temperature_label() -> String:
 		return "Cold"
 	if temperature < 0.75:
 		return "Warm"
-	if temperature < 1.3:
+	if temperature < high_heat_threshold:
 		return "Hot"
 	return "Very hot!"
 
@@ -66,7 +82,38 @@ func _process(delta: float) -> void:
 	temperature = move_toward(temperature, target, rate * delta)
 	if oil_node:
 		oil_node.heat = temperature
+	_update_frying_audio()
 	queue_redraw()
+
+
+func _has_food_in_wok() -> bool:
+	return oil_node != null and oil_node.get_fishball_count() > 0
+
+
+func _is_heat_active() -> bool:
+	return knob_value > 0.01 or temperature > 0.15
+
+
+func _should_play_lowmed() -> bool:
+	return is_inside_tree() and _has_food_in_wok() and _is_heat_active() and temperature < high_heat_threshold
+
+
+func _should_play_high() -> bool:
+	return is_inside_tree() and _has_food_in_wok() and temperature >= high_heat_threshold
+
+
+func _update_frying_audio() -> void:
+	if _should_play_lowmed():
+		if not _lowmed_sfx.playing:
+			_lowmed_sfx.play()
+	elif _lowmed_sfx.playing:
+		_lowmed_sfx.stop()
+
+	if _should_play_high():
+		if not _high_sfx.playing:
+			_high_sfx.play()
+	elif _high_sfx.playing:
+		_high_sfx.stop()
 
 
 func _on_body_entered_oil(body: Node2D) -> void:
@@ -80,10 +127,10 @@ func _draw() -> void:
 	# Burner ring
 	draw_rect(Rect2(-half, 0, burner_width, 22), Color("2d2d2d"))
 	draw_rect(Rect2(-half + 20, -8, burner_width - 40, 10), Color("4a4a4a"))
-	if level == Level.OFF:
+	if knob_value <= 0.01:
 		return
-	# Flames: taller and bluer the higher the level.
-	var flame_h: float = [0.0, 35.0, 60.0, 95.0][level]
+	# Flames scale smoothly with the knob.
+	var flame_h: float = lerpf(15.0, 95.0, knob_value)
 	var count: int = 9
 	for i in count:
 		var x: float = lerpf(-half + 35, half - 35, float(i) / (count - 1))

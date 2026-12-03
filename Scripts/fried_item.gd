@@ -27,9 +27,20 @@ var side_progress := PackedFloat32Array([0.0, 0.0])
 var doneness: Doneness = Doneness.RAW
 var is_held: bool = false
 var is_plated: bool = false
+var is_on_board: bool = false
+var ready_to_cook: bool = false
 var hold_target: Vector2 = Vector2.ZERO
 
+# Prep & serving state
+var is_fan_cut: bool = false
+var has_batter: bool = false
+var has_sugar: bool = false
+var is_wrapped: bool = false
+var is_cut_piece: bool = false
+var is_skewered: bool = false
+
 var _oil: Node2D = null
+var _last_burn_mult: float = 1.0
 var _flip_time_left: float = 0.0
 var _flip_target: float = 0.0
 var _was_perfect: bool = false
@@ -52,29 +63,40 @@ func _ready() -> void:
 	_build_sprite()
 	_build_smoke()
 	_update_look()
+	update_ready_to_cook()
 
 
 func _build_shape() -> void:
-	if food.is_round():
+	var item_size: Vector2 = _effective_size()
+	if is_equal_approx(item_size.x, item_size.y):
 		var circle := CircleShape2D.new()
-		circle.radius = food.size.x * 0.5
+		circle.radius = item_size.x * 0.5
 		collision.shape = circle
 		collision.rotation = 0.0
 	else:
 		# Capsules are vertical by default; lay it flat so it has two sides to rest on.
 		var capsule := CapsuleShape2D.new()
-		capsule.radius = food.size.y * 0.5
-		capsule.height = food.size.x
+		capsule.radius = item_size.y * 0.5
+		capsule.height = item_size.x
 		collision.shape = capsule
 		collision.rotation = PI * 0.5
+
+
+func _effective_size() -> Vector2:
+	if is_cut_piece and food.cut_pieces_after_cook > 0:
+		return Vector2(maxf(food.size.x / float(food.cut_pieces_after_cook), 26.0), food.size.y * 0.9)
+	if is_skewered and food.skewer_count > 0:
+		return Vector2(food.size.x * 1.15, food.size.y * 1.1)
+	return food.size
 
 
 func _build_sprite() -> void:
 	sprite.texture = food.texture
 	sprite.offset = food.texture_offset
-	sprite.scale = food.size / food.texture_visible_size
-	_material = (sprite.material as ShaderMaterial).duplicate()
-	sprite.material = _material
+	sprite.scale = _effective_size() / food.texture_visible_size
+	if sprite.material is ShaderMaterial:
+		_material = (sprite.material as ShaderMaterial).duplicate()
+		sprite.material = _material
 
 
 func _build_smoke() -> void:
@@ -99,6 +121,8 @@ func _build_smoke() -> void:
 
 func enter_oil(oil_node: Node2D) -> void:
 	_oil = oil_node
+	if _oil != null and "burn_window_multiplier" in _oil:
+		_last_burn_mult = _oil.burn_window_multiplier
 
 
 func exit_oil(oil_node: Node2D) -> void:
@@ -120,7 +144,7 @@ func _physics_process(delta: float) -> void:
 	_smoke.global_position = global_position
 	_smoke.emitting = doneness == Doneness.BURNT and _oil != null
 
-	if _oil == null or is_plated:
+	if _oil == null or is_plated or is_on_board or not is_ready_to_fry():
 		return
 	var heat: float = _oil.heat
 	if heat <= 0.0:
@@ -128,15 +152,136 @@ func _physics_process(delta: float) -> void:
 
 	# Local +Y of the sprite is side B. cos(rotation) = 1 when side B points straight down.
 	var b_down: float = (cos(rotation) + 1.0) * 0.5
-	var top: float = food.top_side_rate
+	var top: float = food.top_side_rate if food.needs_flip else 1.0
 	side_progress[SIDE_B] += delta * heat * lerpf(top, 1.0, b_down)
 	side_progress[SIDE_A] += delta * heat * lerpf(top, 1.0, 1.0 - b_down)
 	_update_look()
 
 
+func update_ready_to_cook() -> void:
+	ready_to_cook = doneness == Doneness.RAW and is_ready_to_fry()
+
+
+func is_ready_to_fry() -> bool:
+	if food.needs_fan_cut and not is_fan_cut:
+		return false
+	if food.needs_batter and not has_batter:
+		return false
+	if food.needs_sugar_before and not has_sugar:
+		return false
+	if food.needs_wrap and not is_wrapped:
+		return false
+	return true
+
+
+func missing_prep_reason() -> String:
+	if food.needs_fan_cut and not is_fan_cut:
+		return "Cut %s into a fan with Scissors first!" % food.display_name
+	if food.needs_batter and not has_batter:
+		return "Dip %s in the Batter Bowl first!" % food.display_name
+	if food.needs_sugar_before and not has_sugar:
+		return "Coat %s with Sugar first!" % food.display_name
+	if food.needs_wrap and not is_wrapped:
+		return "Wrap %s on the Lumpia Board first!" % food.display_name
+	return ""
+
+
+func is_ready_to_serve() -> bool:
+	if doneness == Doneness.RAW:
+		return false
+	if food.needs_sugar_after and not has_sugar:
+		return false
+	if food.cut_pieces_after_cook > 0 and not is_cut_piece:
+		return false
+	if food.skewer_count > 0 and not is_skewered:
+		return false
+	return true
+
+
+func missing_serve_reason() -> String:
+	if doneness == Doneness.RAW:
+		return "%s isn't cooked yet!" % food.display_name
+	if food.needs_sugar_after and not has_sugar:
+		return "Coat cooked %s with Sugar first!" % food.display_name
+	if food.cut_pieces_after_cook > 0 and not is_cut_piece:
+		return "Cut %s into %d pieces with Scissors first!" % [food.display_name, food.cut_pieces_after_cook]
+	if food.skewer_count > 0 and not is_skewered:
+		return "Skewer %d %s with Sticks first!" % [food.skewer_count, food.display_name]
+	return ""
+
+
+func apply_fan_cut() -> bool:
+	if not food.needs_fan_cut or is_fan_cut or doneness != Doneness.RAW:
+		return false
+	is_fan_cut = true
+	update_ready_to_cook()
+	queue_redraw()
+	return true
+
+
+func apply_batter() -> bool:
+	if not food.needs_batter or has_batter or doneness != Doneness.RAW:
+		return false
+	if food.needs_fan_cut and not is_fan_cut:
+		return false
+	has_batter = true
+	update_ready_to_cook()
+	queue_redraw()
+	return true
+
+
+func apply_sugar() -> bool:
+	if has_sugar:
+		return false
+	if food.needs_sugar_before and doneness == Doneness.RAW:
+		has_sugar = true
+		update_ready_to_cook()
+		queue_redraw()
+		return true
+	if food.needs_sugar_after and doneness != Doneness.RAW:
+		has_sugar = true
+		update_ready_to_cook()
+		queue_redraw()
+		return true
+	return false
+
+
+func apply_wrap() -> bool:
+	if not food.needs_wrap or is_wrapped or doneness != Doneness.RAW:
+		return false
+	if food.needs_sugar_before and not has_sugar:
+		return false
+	is_wrapped = true
+	update_ready_to_cook()
+	queue_redraw()
+	return true
+
+
+func make_cut_piece() -> void:
+	is_cut_piece = true
+	_build_shape()
+	_build_sprite()
+	_update_look()
+	queue_redraw()
+
+
+func make_skewered() -> void:
+	is_skewered = true
+	_build_shape()
+	_build_sprite()
+	_update_look()
+	queue_redraw()
+
+
+func get_burn_time() -> float:
+	var mult: float = _oil.burn_window_multiplier if (_oil != null and "burn_window_multiplier" in _oil) else _last_burn_mult
+	var window: float = maxf(food.cook_time_burnt - food.cook_time_golden, 0.5)
+	return food.cook_time_golden + window * mult
+
+
 func get_side_doneness(side: int) -> Doneness:
 	var p: float = side_progress[side]
-	if p >= food.cook_time_burnt:
+	if p >= get_burn_time():
 		return Doneness.BURNT
 	if p >= food.cook_time_golden:
 		return Doneness.COOKED
@@ -153,7 +298,7 @@ func get_cooked_amount() -> float:
 func get_side_quality(side: int) -> float:
 	var p: float = side_progress[side]
 	var g: float = food.cook_time_golden
-	var b: float = food.cook_time_burnt
+	var b: float = get_burn_time()
 	if p < g:
 		return lerpf(0.0, 0.6, p / g)
 	if p >= b:
@@ -183,7 +328,7 @@ func get_side_color(side: int) -> Color:
 	var p: float = side_progress[side]
 	if p < food.cook_time_golden:
 		return food.raw_color.lerp(food.golden_color, p / food.cook_time_golden)
-	var t: float = clampf(inverse_lerp(food.cook_time_golden, food.cook_time_burnt, p), 0.0, 1.0)
+	var t: float = clampf(inverse_lerp(food.cook_time_golden, get_burn_time(), p), 0.0, 1.0)
 	# Stay golden for the first part of the window, then darken quickly.
 	return food.golden_color.lerp(food.burnt_color, t * t)
 
@@ -203,6 +348,7 @@ func _update_look() -> void:
 		new_doneness = Doneness.COOKED
 	if new_doneness != doneness:
 		doneness = new_doneness
+		update_ready_to_cook()
 		doneness_changed.emit(self, doneness)
 		if doneness == Doneness.COOKED:
 			_pulse()
@@ -231,18 +377,38 @@ func flip() -> void:
 	apply_central_impulse(Vector2.UP * mass * flip_hop)
 
 
-func hold() -> void:
+func hold(collide: bool = true) -> void:
 	is_held = true
+	freeze = false
 	_flip_time_left = 0.0
 	gravity_scale = 0.0
-	collision_mask = 2 | 4  # pass through the wok walls while carried, still pushes other food
+	if collide:
+		collision.set_deferred("disabled", false)
+		collision_layer = 2
+		collision_mask = 2 | 4  # pass through the wok walls while carried, still pushes other food
+	else:
+		# On the scooper / dragged from board: disable collision completely.
+		collision.set_deferred("disabled", true)
+		collision_layer = 0
+		collision_mask = 0
 	sleeping = false
 
 
 func release() -> void:
 	is_held = false
 	gravity_scale = 1.0
+	collision.set_deferred("disabled", false)
+	collision_layer = 2
 	collision_mask = 1 | 2 | 4
+
+
+func set_on_board(on_board: bool) -> void:
+	is_on_board = on_board
+	if on_board:
+		collision.set_deferred("disabled", false)
+		collision_layer = 2
+		collision_mask = 1 | 2 | 4
+	set_plated(on_board)
 
 
 func set_plated(plated: bool) -> void:
@@ -267,10 +433,30 @@ func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
 		var diff: float = angle_difference(state.transform.get_rotation(), _flip_target)
 		state.angular_velocity = diff / maxf(_flip_time_left, state.step)
 
-	# Cooked pieces get lighter and float, like real fishballs. Force scales with how much is submerged.
+	# Cooked pieces get lighter and float. float_target_depth = 0 floats at the top;
+	# > 0 (e.g. kwek-kwek) sinks and hovers near the middle-bottom of the wok.
 	if _oil != null and food.float_strength > 0.0:
 		var surface_y: float = _oil.get_surface_global_y()
+		var target_y: float = surface_y + _oil.water_size.y * food.float_target_depth
 		var r: float = food.size.y * 0.5
-		var submerged: float = clampf((state.transform.origin.y - surface_y + r) / (2.0 * r), 0.0, 1.0)
+		var submerged: float = clampf((state.transform.origin.y - target_y + r) / (2.0 * r), 0.0, 1.0)
 		var g: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 		state.apply_central_force(Vector2.UP * mass * g * food.float_strength * get_cooked_amount() * submerged)
+
+
+func _draw() -> void:
+	var s: Vector2 = _effective_size()
+	if is_fan_cut:
+		# Fan lines placeholder for cut Pinaypay banana.
+		for i in range(-1, 2):
+			draw_line(Vector2(0, s.y * 0.35), Vector2(i * s.x * 0.28, -s.y * 0.4), Color("f7e3a1"), 3)
+	if has_batter:
+		draw_arc(Vector2.ZERO, maxf(s.x, s.y) * 0.46, 0, TAU, 24, Color("f6c270"), 4)
+	if has_sugar:
+		for p in [Vector2(-s.x * 0.2, -4), Vector2(s.x * 0.15, 3), Vector2(0, -8), Vector2(s.x * 0.25, -2)]:
+			draw_circle(p, 3.0, Color("fff8e7"))
+	if is_wrapped:
+		draw_rect(Rect2(-s.x * 0.42, -s.y * 0.36, s.x * 0.84, s.y * 0.72), Color(0.95, 0.88, 0.72, 0.45))
+	if is_skewered:
+		# Bamboo skewer stick through the pieces.
+		draw_line(Vector2(-s.x * 0.65, 0), Vector2(s.x * 0.65, 0), Color("c8a165"), 6)
