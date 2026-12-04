@@ -53,6 +53,13 @@ signal body_exited_oil(body: Node2D)
 		_update_bubbles()
 ## Multiplier on how long food stays golden before burning (from Higher Quality Oil upgrade).
 @export var burn_window_multiplier: float = 1.0
+## Higher Quality Oil upgrade level (drives oil shine frequency).
+@export var quality_oil_level: int = 0:
+	set(value):
+		quality_oil_level = maxi(0, value)
+		_schedule_next_shine()
+
+const OIL_SHINE_TEX: Texture2D = preload("res://Assets/upgrade_visuals/oil_shine.png")
 
 @export_group("Bubbles")
 @export var bubbles_enabled: bool = true
@@ -72,6 +79,7 @@ var surface_line: Line2D
 var fill_polygon: Polygon2D
 var area: Area2D
 var bubbles: CPUParticles2D
+var _shine_timer: Timer
 
 
 func _ready() -> void:
@@ -93,6 +101,7 @@ func build() -> void:
 	_build_surface()
 	_build_area()
 	_build_bubbles()
+	_build_shine_timer()
 
 	update_visuals()
 	set_process(true)
@@ -167,6 +176,62 @@ func _build_bubbles() -> void:
 	bubbles.scale_amount_max = 2.0
 	bubbles.color = Color(1, 0.95, 0.75, 0.8)
 	_root.add_child(bubbles)
+
+
+func _build_shine_timer() -> void:
+	if Engine.is_editor_hint():
+		return
+	_shine_timer = Timer.new()
+	_shine_timer.one_shot = true
+	_shine_timer.timeout.connect(_on_shine_timer_timeout)
+	_root.add_child(_shine_timer)
+	_schedule_next_shine()
+
+
+func _schedule_next_shine() -> void:
+	if _shine_timer == null or not is_inside_tree():
+		return
+	if quality_oil_level <= 0:
+		_shine_timer.stop()
+		return
+	var base_interval: float = maxf(0.32, 2.4 - quality_oil_level * 0.42)
+	_shine_timer.start(randf_range(base_interval * 0.75, base_interval * 1.25))
+
+
+func _on_shine_timer_timeout() -> void:
+	if quality_oil_level > 0:
+		spawn_oil_shine()
+	_schedule_next_shine()
+
+
+func spawn_oil_shine() -> Sprite2D:
+	if _root == null or OIL_SHINE_TEX == null:
+		return null
+	var u: float = randf_range(-0.88, 0.88)
+	var x: float = (u * 0.5 + 0.5) * water_size.x
+	var max_depth: float = water_size.y
+	if curved_bottom:
+		max_depth = edge_depth + (water_size.y - edge_depth) * sqrt(maxf(0.0, 1.0 - u * u))
+	var y: float = surface_pos_y + randf_range(16.0, maxf(24.0, max_depth * 0.58))
+
+	var shine := Sprite2D.new()
+	shine.texture = OIL_SHINE_TEX
+	shine.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shine.position = Vector2(x, y)
+	shine.z_index = 2
+	var tex_size: Vector2 = OIL_SHINE_TEX.get_size()
+	var peak_scale: float = randf_range(52.0, 80.0) / maxf(1.0, maxf(tex_size.x, tex_size.y))
+	shine.scale = Vector2.ONE * (peak_scale * 0.25)
+	shine.modulate = Color(1, 1, 1, 0.0)
+	_root.add_child(shine)
+
+	var tw := shine.create_tween()
+	tw.tween_property(shine, "scale", Vector2.ONE * peak_scale, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(shine, "modulate:a", 0.4, 0.12)
+	tw.tween_property(shine, "scale", Vector2.ONE * (peak_scale * 1.25), 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(shine, "modulate:a", 0.0, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(shine.queue_free)
+	return shine
 
 
 func _process(delta: float) -> void:

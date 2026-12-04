@@ -190,6 +190,8 @@ func apply_stats_to_stove(stove: Stove) -> void:
 	stove.max_heat = 1.7 * mult
 	if stove.oil_node and "burn_window_multiplier" in stove.oil_node:
 		stove.oil_node.burn_window_multiplier = 1.0 + oil_lv * 0.35
+	if stove.oil_node and "quality_oil_level" in stove.oil_node:
+		stove.oil_node.quality_oil_level = oil_lv
 
 
 func apply_stats_to_stirrer(stirrer: Stirrer) -> void:
