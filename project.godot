@@ -21,6 +21,7 @@ OrderManager="*res://Scripts/order_manager.gd"
 PlayerData="*res://Scripts/player_data.gd"
 DialogueManager="*uid://c3rodes2l3gxb"
 BackgroundManager="*res://Scripts/background_manager.gd"
+DialogueSoundPlayer="*res://Scripts/dialogue_sound_player.gd"
 
 [dialogue_manager]
 

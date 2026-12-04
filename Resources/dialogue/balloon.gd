@@ -77,6 +77,7 @@ var mutation_cooldown: Timer = Timer.new()
 func _ready() -> void:
 	_portrait_left_offset = text_container.offset_left
 	balloon.hide()
+	DialogueSoundPlayer.bind_dialogue_label(dialogue_label)
 	Engine.get_singleton("DialogueManager").mutated.connect(_on_mutated)
 
 	# If the responses menu doesn't have a next action set, use this one

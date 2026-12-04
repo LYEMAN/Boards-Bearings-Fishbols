@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bj40jemgw4nc"]
 
 [ext_resource type="PackedScene" uid="uid://ssvm11a7hmdv" path="res://Scenes/Player.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://btsgjbbfkd1m6" path="res://Scenes/parallax_bg.tscn" id="2_87pqj"]
 [ext_resource type="Script" uid="uid://b4hhmrxkx4844" path="res://Scripts/skating.gd" id="2_skate"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ovrp4"]
@@ -11,6 +12,8 @@ size = Vector2(20, 1400)
 
 [node name="Main" type="Node2D" unique_id=1832068374]
 script = ExtResource("2_skate")
+
+[node name="Parallax" parent="." unique_id=1848351106 instance=ExtResource("2_87pqj")]
 
 [node name="Node2D" parent="." unique_id=1726502916 instance=ExtResource("1_ig7tw")]
 position = Vector2(-1, 2)
@@ -40,41 +43,8 @@ z_index = -2
 offset_left = -20000.0
 offset_top = 93.0
 offset_right = 20000.0
-offset_bottom = 128.0
+offset_bottom = 1392.0
 color = Color(0.42, 0.44, 0.47, 1)
-
-[node name="ColorRect2" type="ColorRect" parent="." unique_id=607918499]
-z_index = -2
-offset_left = -62.0
-offset_top = 126.0
-offset_right = 69.0
-offset_bottom = 155.0
-color = Color(1, 0, 0, 1)
-
-[node name="ColorRect2" type="ColorRect" parent="ColorRect2" unique_id=527869040]
-z_index = -2
-layout_mode = 0
-offset_left = 374.0
-offset_right = 505.0
-offset_bottom = 29.0
-color = Color(1, 0, 0, 1)
-
-[node name="ColorRect3" type="ColorRect" parent="ColorRect2" unique_id=730443680]
-z_index = -2
-layout_mode = 0
-offset_left = -824.0
-offset_top = 1.0
-offset_right = -693.0
-offset_bottom = 30.0
-color = Color(1, 0, 0, 1)
-
-[node name="ColorRect2" type="ColorRect" parent="ColorRect2/ColorRect3" unique_id=1552293692]
-z_index = -2
-layout_mode = 0
-offset_left = 374.0
-offset_right = 505.0
-offset_bottom = 29.0
-color = Color(1, 0, 0, 1)
 
 [node name="StairSets" type="Node2D" parent="." unique_id=511689139]
 

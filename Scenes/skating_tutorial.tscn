@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://c3s0c35e8pry4"]
 
 [ext_resource type="PackedScene" uid="uid://ssvm11a7hmdv" path="res://Scenes/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://btsgjbbfkd1m6" path="res://Scenes/parallax_bg.tscn" id="2_aedhq"]
 [ext_resource type="Script" uid="uid://cqki8fxkmwx0s" path="res://Scripts/skating_tutorial.gd" id="2_tut"]
 [ext_resource type="Script" uid="uid://g1o1t5onssys" path="res://Scripts/grind_rail.gd" id="3_rail"]
 [ext_resource type="Script" uid="uid://c5pitgekhwhpe" path="res://Scripts/stair_set.gd" id="4_stair"]
@@ -14,6 +15,8 @@ size = Vector2(20, 1200)
 
 [node name="SkatingTutorial" type="Node2D" unique_id=559509494]
 script = ExtResource("2_tut")
+
+[node name="Parallax" parent="." unique_id=1848351106 instance=ExtResource("2_aedhq")]
 
 [node name="Node2D" parent="." unique_id=1367416878 instance=ExtResource("1_player")]
 position = Vector2(-1, 2)
@@ -40,10 +43,10 @@ shape = SubResource("RectangleShape2D_wall")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=454658827]
 z_index = -2
-offset_left = -1800.0
+offset_left = -2672.0
 offset_top = 93.0
-offset_right = 1800.0
-offset_bottom = 128.0
+offset_right = 3936.0
+offset_bottom = 448.0
 color = Color(0.42, 0.44, 0.47, 1)
 
 [node name="StairSets" type="Node2D" parent="." unique_id=1450980962]

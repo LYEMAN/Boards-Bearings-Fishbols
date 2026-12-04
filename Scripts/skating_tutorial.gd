@@ -629,31 +629,26 @@ class _KickflipGuideCard extends Control:
 # ---------------------------------------------------------------- Emi Background Standee
 
 class _EmiStandee extends Node2D:
+	const EMI_TEXTURE: Texture2D = preload("res://Assets/emi_standing.png")
+	const TARGET_HEIGHT: float = 100.0
+
 	func _ready() -> void:
+		var sprite := Sprite2D.new()
+		sprite.texture = EMI_TEXTURE
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var tex_size := EMI_TEXTURE.get_size()
+		var scale_factor: float = TARGET_HEIGHT / maxf(tex_size.y, 1.0)
+		sprite.scale = Vector2.ONE * scale_factor
+		sprite.position = Vector2(0.0, -tex_size.y * scale_factor * 0.5 + 3.5)
+		add_child(sprite)
+
 		var lbl := Label.new()
 		lbl.text = "Emi"
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.position = Vector2(-40.0, -112.0)
+		lbl.position = Vector2(-40.0, -TARGET_HEIGHT - 22.0)
 		lbl.size = Vector2(80.0, 20.0)
 		lbl.add_theme_font_size_override("font_size", 26)
 		lbl.add_theme_color_override("font_color", Color("ffd166"))
 		lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 		lbl.add_theme_constant_override("outline_size", 4)
 		add_child(lbl)
-
-	func _draw() -> void:
-		var h: float = 88.0
-		var jacket := Color("e63946")
-		# Legs
-		draw_line(Vector2(-6.0, -h * 0.38), Vector2(-7.0, 0.0), Color("2b2d42"), 7.0)
-		draw_line(Vector2(6.0, -h * 0.38), Vector2(7.0, 0.0), Color("2b2d42"), 7.0)
-		# Torso
-		draw_rect(Rect2(-14.0, -h * 0.74, 28.0, h * 0.38), jacket)
-		# Arms
-		draw_line(Vector2(-14.0, -h * 0.71), Vector2(-20.0, -h * 0.46), jacket.darkened(0.2), 6.0)
-		draw_line(Vector2(14.0, -h * 0.71), Vector2(20.0, -h * 0.46), jacket.darkened(0.2), 6.0)
-		# Hair & Head
-		draw_circle(Vector2(0.0, -h * 0.87), h * 0.145, Color("1d1e2c"))
-		draw_circle(Vector2(0.0, -h * 0.86), h * 0.125, Color("f1c27d"))
-		draw_circle(Vector2(-3.5, -h * 0.87), 1.5, Color.BLACK)
-		draw_circle(Vector2(3.5, -h * 0.87), 1.5, Color.BLACK)
