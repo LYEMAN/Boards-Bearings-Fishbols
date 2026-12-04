@@ -11,7 +11,7 @@ enum Mode { ENTERING, WAITING, LEAVING }
 
 @export var walk_speed: float = 420.0
 @export var body_height: float = 300.0
-@export var font_size: int = 30
+@export var font_size: int = 60
 
 var order: Order
 var mode: Mode = Mode.ENTERING

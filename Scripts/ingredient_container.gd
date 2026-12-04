@@ -98,8 +98,8 @@ func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	var text: String = food.display_name if not locked else "Unlocks Day %d" % food.unlock_day
 	var pos := Vector2(-w * 0.5 - 40, 34)
-	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, w + 80, 26, 6, Color.BLACK)
-	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, w + 80, 26, Color.WHITE if not locked else Color(1, 0.8, 0.5))
+	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, w + 80, 52, 6, Color.BLACK)
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, w + 80, 52, Color.WHITE if not locked else Color(1, 0.8, 0.5))
 	if locked:
 		_draw_padlock(Vector2(0, -h * 0.5))
 	draw_set_transform(Vector2.ZERO)

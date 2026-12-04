@@ -108,7 +108,7 @@ func _update_tool_cursor() -> void:
 			_cursor_sprite.texture = SCISSORS_CURSOR_TEX
 			_cursor_sprite.scale = Vector2(0.75, 0.75)
 			_cursor_sprite.rotation = 45.0
-			_cursor_sprite.offset = Vector2(10, 18)
+			_cursor_sprite.offset = Vector2(7, 15)
 		else:
 			_cursor_sprite.texture = SKEWER_CURSOR_TEX
 			_cursor_sprite.scale = Vector2(1.5, 0.8)
@@ -546,8 +546,8 @@ func _draw() -> void:
 	if active_tool == Tool.SKEWER and skewer_food != null and not skewer_buffer.is_empty():
 		var m: Vector2 = get_local_mouse_position()
 		var s_txt := "Skewer: %d / %d %s" % [skewer_buffer.size(), skewer_food.skewer_count, skewer_food.display_name]
-		draw_string_outline(_font, m + Vector2(-120, -40), s_txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 26, 6, Color.BLACK)
-		draw_string(_font, m + Vector2(-120, -40), s_txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 26, Color("ffd166"))
+		draw_string_outline(_font, m + Vector2(-120, -40), s_txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 52, 6, Color.BLACK)
+		draw_string(_font, m + Vector2(-120, -40), s_txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 52, Color("ffd166"))
 
 	if hovered == null or not is_instance_valid(hovered):
 		return
@@ -569,6 +569,6 @@ func _draw() -> void:
 		draw_rect(Rect2(r.position, Vector2(r.size.x * fill, 16)), item.get_side_color(side))
 	var text := "%s - %s" % [item.food.display_name, item.get_doneness_label()]
 	var text_pos: Vector2 = top + Vector2(-bar_w * 1.5, -14)
-	draw_string_outline(_font, text_pos, text, HORIZONTAL_ALIGNMENT_CENTER, bar_w * 3, 30, 8, Color.BLACK)
-	draw_string(_font, text_pos, text, HORIZONTAL_ALIGNMENT_CENTER, bar_w * 3, 30)
+	draw_string_outline(_font, text_pos, text, HORIZONTAL_ALIGNMENT_CENTER, bar_w * 3, 60, 8, Color.BLACK)
+	draw_string(_font, text_pos, text, HORIZONTAL_ALIGNMENT_CENTER, bar_w * 3, 60)
 	draw_arc(item_pos, item.food.size.x * 0.5 + 10, 0, TAU, 32, Color(1, 1, 1, 0.7), 3)

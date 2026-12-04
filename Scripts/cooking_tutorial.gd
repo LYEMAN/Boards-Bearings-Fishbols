@@ -316,7 +316,7 @@ func _update_pointer() -> void:
 			else:
 				show_arrow = false
 		Stage.FB_SCOOP:
-			if stirrer and stirrer.stuck_item != null and cup:
+			if stirrer and stirrer.has_stuck_items() and cup:
 				target_world = cup.global_position + Vector2(0, -190)
 			elif is_instance_valid(_tracked_item):
 				target_world = _tracked_item.global_position + Vector2(0, -55)
@@ -342,7 +342,7 @@ func _update_pointer() -> void:
 			else:
 				show_arrow = false
 		Stage.KK_SCOOP:
-			if stirrer and stirrer.stuck_item != null and cup:
+			if stirrer and stirrer.has_stuck_items() and cup:
 				target_world = cup.global_position + Vector2(0, -190)
 			elif is_instance_valid(_tracked_item):
 				target_world = _tracked_item.global_position + Vector2(0, -55)
@@ -412,7 +412,7 @@ func _build_tutorial_ui() -> void:
 	vbox.add_child(_objective_title)
 
 	_objective_body = Label.new()
-	_objective_body.add_theme_font_size_override("font_size", 15)
+	_objective_body.add_theme_font_size_override("font_size", 30)
 	_objective_body.add_theme_color_override("font_color", Color.WHITE)
 	_objective_body.add_theme_color_override("font_outline_color", Color.BLACK)
 	_objective_body.add_theme_constant_override("outline_size", 4)
@@ -459,7 +459,7 @@ func _build_tutorial_ui() -> void:
 	csummary.text = "You've learned the basics of skating, delivering, and cooking fishballs & kwek-kwek!\nYou're ready to run the stall and hit the streets."
 	csummary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	csummary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	csummary.add_theme_font_size_override("font_size", 16)
+	csummary.add_theme_font_size_override("font_size", 32)
 	cvbox.add_child(csummary)
 
 	var btn_row := HBoxContainer.new()

@@ -1,6 +1,9 @@
 extends Control
 
 const DAY_SCENE_PATH := "res://Scenes/Day 1.tscn"
+const COLOR_MAIN := Color8(39, 40, 74)
+const COLOR_INNER_BORDER := Color8(112, 112, 156)
+const COLOR_OUTER_BORDER := Color8(168, 165, 196)
 
 ## Optional per-stat icon textures (stat_id -> Texture2D). Overrides PlayerData.STAT_DEFS[id]["icon"].
 @export var upgrade_icons: Dictionary = {}
@@ -22,18 +25,42 @@ func _ready() -> void:
 	skating_tab_button.button_group = tab_group
 	cooking_tab_button.pressed.connect(func(): _select_tab(0))
 	skating_tab_button.pressed.connect(func(): _select_tab(1))
+	_apply_button_palette(next_day_button, true)
 	_select_tab(0)
 
 	PlayerData.data_changed.connect(_refresh)
 	_refresh()
 
 
+func _make_button_style(bg: Color, border: Color, border_w: int = 2) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = bg
+	style.border_color = border
+	style.set_border_width_all(border_w)
+	style.set_corner_radius_all(0)
+	style.set_content_margin_all(8)
+	return style
+
+
+func _apply_button_palette(btn: Button, active: bool = false) -> void:
+	var normal_bg := COLOR_INNER_BORDER if active else COLOR_MAIN
+	var normal_border := COLOR_OUTER_BORDER if active else COLOR_INNER_BORDER
+	btn.add_theme_stylebox_override("normal", _make_button_style(normal_bg, normal_border, 2))
+	btn.add_theme_stylebox_override("hover", _make_button_style(COLOR_INNER_BORDER, COLOR_OUTER_BORDER, 2))
+	btn.add_theme_stylebox_override("pressed", _make_button_style(COLOR_OUTER_BORDER, COLOR_OUTER_BORDER, 2))
+	btn.add_theme_stylebox_override("disabled", _make_button_style(Color(0.11, 0.115, 0.22, 0.85), Color(COLOR_INNER_BORDER.r, COLOR_INNER_BORDER.g, COLOR_INNER_BORDER.b, 0.45), 1))
+	btn.add_theme_color_override("font_color", Color.WHITE)
+	btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	btn.add_theme_color_override("font_pressed_color", COLOR_MAIN)
+	btn.add_theme_color_override("font_disabled_color", Color(COLOR_OUTER_BORDER.r, COLOR_OUTER_BORDER.g, COLOR_OUTER_BORDER.b, 0.45))
+
+
 func _select_tab(index: int) -> void:
 	tab_container.current_tab = index
 	cooking_tab_button.set_pressed_no_signal(index == 0)
 	skating_tab_button.set_pressed_no_signal(index == 1)
-	cooking_tab_button.modulate = Color(1.15, 1.05, 0.75) if index == 0 else Color(0.65, 0.65, 0.65)
-	skating_tab_button.modulate = Color(1.15, 1.05, 0.75) if index == 1 else Color(0.65, 0.65, 0.65)
+	_apply_button_palette(cooking_tab_button, index == 0)
+	_apply_button_palette(skating_tab_button, index == 1)
 
 
 func _refresh() -> void:
@@ -75,10 +102,10 @@ func _create_upgrade_row(stat_id: String) -> Control:
 
 	var card := PanelContainer.new()
 	var card_style := StyleBoxFlat.new()
-	card_style.bg_color = Color(0.22, 0.18, 0.14, 0.95)
+	card_style.bg_color = COLOR_MAIN
 	card_style.set_corner_radius_all(0)
-	card_style.set_border_width_all(1)
-	card_style.border_color = Color(1, 0.85, 0.5, 0.2)
+	card_style.set_border_width_all(2)
+	card_style.border_color = COLOR_INNER_BORDER
 	card_style.set_content_margin_all(10)
 	card.add_theme_stylebox_override("panel", card_style)
 
@@ -99,10 +126,10 @@ func _create_upgrade_row(stat_id: String) -> Control:
 		var icon_frame := PanelContainer.new()
 		icon_frame.custom_minimum_size = Vector2(64, 64)
 		var icon_style := StyleBoxFlat.new()
-		icon_style.bg_color = Color(0.13, 0.11, 0.08, 1)
+		icon_style.bg_color = COLOR_MAIN
 		icon_style.set_corner_radius_all(0)
 		icon_style.set_border_width_all(1)
-		icon_style.border_color = Color(1, 1, 1, 0.18)
+		icon_style.border_color = COLOR_INNER_BORDER
 		icon_style.set_content_margin_all(4)
 		icon_frame.add_theme_stylebox_override("panel", icon_style)
 		row.add_child(icon_frame)
@@ -111,8 +138,8 @@ func _create_upgrade_row(stat_id: String) -> Control:
 		placeholder.text = "IMG"
 		placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		placeholder.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		placeholder.add_theme_font_size_override("font_size", 14)
-		placeholder.add_theme_color_override("font_color", Color(1, 1, 1, 0.35))
+		placeholder.add_theme_font_size_override("font_size", 28)
+		placeholder.add_theme_color_override("font_color", Color(COLOR_OUTER_BORDER.r, COLOR_OUTER_BORDER.g, COLOR_OUTER_BORDER.b, 0.6))
 		icon_frame.add_child(placeholder)
 
 	# Middle info column
@@ -128,7 +155,7 @@ func _create_upgrade_row(stat_id: String) -> Control:
 
 	var name_label := Label.new()
 	name_label.text = str(def["name"])
-	name_label.add_theme_font_size_override("font_size", 18)
+	name_label.add_theme_font_size_override("font_size", 36)
 	top_line.add_child(name_label)
 
 	var pips := HBoxContainer.new()
@@ -138,20 +165,20 @@ func _create_upgrade_row(stat_id: String) -> Control:
 	for i in max_level:
 		var pip := ColorRect.new()
 		pip.custom_minimum_size = Vector2(14, 8)
-		pip.color = Color("ffd166") if i < level else Color(1, 1, 1, 0.18)
+		pip.color = Color("ffd166") if i < level else Color(COLOR_INNER_BORDER.r, COLOR_INNER_BORDER.g, COLOR_INNER_BORDER.b, 0.35)
 		pips.add_child(pip)
 
 	var lv_label := Label.new()
 	lv_label.text = "Lv. %d/%d" % [level, max_level]
-	lv_label.add_theme_font_size_override("font_size", 13)
-	lv_label.add_theme_color_override("font_color", Color(1, 0.85, 0.45, 0.9))
+	lv_label.add_theme_font_size_override("font_size", 26)
+	lv_label.add_theme_color_override("font_color", COLOR_OUTER_BORDER)
 	top_line.add_child(lv_label)
 
 	var desc_label := Label.new()
 	desc_label.text = str(def["description"])
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_label.add_theme_font_size_override("font_size", 13)
-	desc_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.78))
+	desc_label.add_theme_font_size_override("font_size", 26)
+	desc_label.add_theme_color_override("font_color", Color(COLOR_OUTER_BORDER.r, COLOR_OUTER_BORDER.g, COLOR_OUTER_BORDER.b, 0.92))
 	info.add_child(desc_label)
 
 	# Right buy button
@@ -161,6 +188,7 @@ func _create_upgrade_row(stat_id: String) -> Control:
 	buy_button.focus_mode = Control.FOCUS_NONE
 	buy_button.text = "MAXED" if maxed else "Buy (P %d)" % cost
 	buy_button.disabled = not PlayerData.can_upgrade(stat_id)
+	_apply_button_palette(buy_button, false)
 	buy_button.pressed.connect(_on_buy_pressed.bind(stat_id))
 	row.add_child(buy_button)
 

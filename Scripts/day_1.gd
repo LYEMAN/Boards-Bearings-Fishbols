@@ -85,6 +85,11 @@ func _update_timer_label() -> void:
 	var mins: int = seconds_left / 60
 	var secs: int = seconds_left % 60
 	day_timer_label.text = "Day %d | %02d:%02d" % [current_day, mins, secs]
+	if day_timer.time_left <= 10.0 and not day_timer.is_stopped():
+		var flash_red: bool = int(Time.get_ticks_msec() / 250) % 2 == 0
+		day_timer_label.add_theme_color_override("font_color", Color.RED if flash_red else Color.WHITE)
+	else:
+		day_timer_label.remove_theme_color_override("font_color")
 
 
 func _on_cooking_button_pressed() -> void:

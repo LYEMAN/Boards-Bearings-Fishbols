@@ -443,7 +443,7 @@ func _build_tutorial_ui() -> void:
 	vbox.add_child(_objective_title)
 
 	_objective_body = Label.new()
-	_objective_body.add_theme_font_size_override("font_size", 15)
+	_objective_body.add_theme_font_size_override("font_size", 30)
 	_objective_body.add_theme_color_override("font_color", Color.WHITE)
 	_objective_body.add_theme_color_override("font_outline_color", Color.BLACK)
 	_objective_body.add_theme_constant_override("outline_size", 4)
@@ -499,7 +499,7 @@ func _build_tutorial_ui() -> void:
 	csummary.name = "SummaryLabel"
 	csummary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	csummary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	csummary.add_theme_font_size_override("font_size", 16)
+	csummary.add_theme_font_size_override("font_size", 32)
 	cvbox.add_child(csummary)
 
 	var btn_row := HBoxContainer.new()
@@ -573,10 +573,10 @@ class _KickflipGuideCard extends Control:
 		var key_rect := Rect2(14.0, 42.0, 102.0, 30.0)
 		draw_rect(key_rect, Color(0.16, 0.20, 0.28, 1.0))
 		draw_rect(key_rect, Color(0.75, 0.85, 1.0, 0.9), false, 2.0)
-		draw_string(font, Vector2(26.0, 62.0), "1. SPACE", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
-		draw_string(font, Vector2(16.0, 90.0), "Pop an Ollie,", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.9, 0.95))
-		draw_string(font, Vector2(16.0, 110.0), "2. Pull DOWN,", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ff6b6b"))
-		draw_string(font, Vector2(16.0, 130.0), "3. Flick UP-RIGHT!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("8cff8c"))
+		draw_string(font, Vector2(26.0, 62.0), "1. SPACE", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
+		draw_string(font, Vector2(16.0, 90.0), "Pop an Ollie,", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(0.85, 0.9, 0.95))
+		draw_string(font, Vector2(16.0, 110.0), "2. Pull DOWN,", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("ff6b6b"))
+		draw_string(font, Vector2(16.0, 130.0), "3. Flick UP-RIGHT!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("8cff8c"))
 
 		# Right column: Dark Trick Stick demonstration circle + red reference arrow + live animated trail!
 		var c := Vector2(194.0, 112.0)
@@ -635,7 +635,7 @@ class _EmiStandee extends Node2D:
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.position = Vector2(-40.0, -112.0)
 		lbl.size = Vector2(80.0, 20.0)
-		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_font_size_override("font_size", 26)
 		lbl.add_theme_color_override("font_color", Color("ffd166"))
 		lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 		lbl.add_theme_constant_override("outline_size", 4)
