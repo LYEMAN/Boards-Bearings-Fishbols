@@ -89,8 +89,8 @@ func _ready() -> void:
 	_tier_badge.offset_bottom = stick_center_offset_y + badge_size.y * 0.5
 	_tier_badge.setup_base_y(_tier_badge.offset_top, _tier_badge.offset_bottom)
 
-	# Bottom-left underneath Trick Stick: minimal Tab / Esc hint only.
-	_hint_label = _label("Tab: Kitchen / Skatepark   |   Esc: Free Cursor", 13, Color(1, 1, 1, 0.78))
+	# Bottom-left underneath Trick Stick: minimal Tab / Alt hint only.
+	_hint_label = _label("Tab: Kitchen / Skatepark   |   Alt: Free Cursor", 13, Color(1, 1, 1, 0.78))
 	_hint_label.anchor_left = 0.0
 	_hint_label.anchor_right = 0.0
 	_hint_label.anchor_top = 1.0

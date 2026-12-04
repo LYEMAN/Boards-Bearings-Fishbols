@@ -140,7 +140,15 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
-	if _cursor_freed and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ALT:
+		_cursor_freed = not _cursor_freed
+		if player:
+			player.stick_input_enabled = not _cursor_freed
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _cursor_freed else Input.MOUSE_MODE_CAPTURED
+		if _cursor_freed and _hud:
+			_hud.show_toast("Cursor freed - click skatepark or press Alt to lock back to Trick Stick", Color("ffd166"))
+		get_viewport().set_input_as_handled()
+	elif _cursor_freed and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_cursor_freed = false
 		if player:
 			player.stick_input_enabled = true
