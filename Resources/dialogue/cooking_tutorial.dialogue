@@ -1,0 +1,40 @@
+~ stove_heat
+Emi: Before we start frying, you can turn the stove knob to adjust the heat.
+Emi: Higher heat cooks faster, but it's easier to burn your food. Try adjusting the knob on the stove!
+=> END
+
+~ fb_intro
+Emi: Now we can start cooking. Let's start with the fishballs.
+=> END
+
+~ fb_put_in_wok
+Emi: Put a fishball into the wok.
+=> END
+
+~ fb_flip
+Emi: You gotta flip it to cook it evenly, make sure not to let it burn.
+=> END
+
+~ fb_scoop
+Emi: Now use the scooper and put it into the plastic cup and it'll be ready for delivering.
+=> END
+
+~ kk_intro
+Emi: Let's move on to the kwek-kwek.
+=> END
+
+~ kk_prep
+Emi: Grab a quail egg and put it onto the prep board then dip it into the batter.
+=> END
+
+~ kk_cook
+Emi: Now it's ready to cook, you don't need to flip this one.
+=> END
+
+~ kk_scoop
+Emi: Now that it's done you can put it into the plastic cup.
+=> END
+
+~ outro
+Emi: You’re starting to get the hang of it. You’ll start dealing with more types of food when you start settling in better. Good luck!
+=> END

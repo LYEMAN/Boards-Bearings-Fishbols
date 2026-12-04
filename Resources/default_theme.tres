@@ -1,0 +1,7 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://Fonts/Silver.ttf" id="1_silver"]
+
+[resource]
+default_font = ExtResource("1_silver")
+default_font_size = 32
