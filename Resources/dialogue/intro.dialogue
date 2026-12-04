@@ -1,5 +1,19 @@
 ~ start
+do BackgroundManager.show_bg("bg_1", 0.4)
+
+Lola Vicky: You know AJ, there was a time when you and your cousin were inseparable. 
+
+Lola Vicky: Sometimes I would even confuse the two of you for a typhoon passing through the house *laughs* 
+
+Lola Vicky: I know you had to leave “X” for your studies, but I sometimes wonder how everything would have turned out if you had stayed. 
+
+Lola Vicky: Jusko, what am I saying… I am so proud of you ga, congratulations on graduating.  
+
+do BackgroundManager.show_bg("bg_3", 0.4)
+
+do BackgroundManager.show_bg("bg_2", 0.4)
 AJ: As you unlock the shutters of the stall, you hear light steps approaching behind you. You turn around and are met face-to-face with a girl. She has long, black hair. You meet her eyes, almond-shaped and tinted purple with contacts. She seems to be the same age as you, maybe a little older. 
+
 
 Emi: You’re a new face. Where’s Jay?  
 

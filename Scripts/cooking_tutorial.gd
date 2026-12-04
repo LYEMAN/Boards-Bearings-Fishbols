@@ -474,10 +474,18 @@ func _build_tutorial_ui() -> void:
 	btn_row.add_child(replay_btn)
 
 	var start_btn := Button.new()
-	start_btn.text = "Continue to Day 1"
+	var target_day: int = maxi(PlayerData.day, 1)
+	start_btn.text = "Continue to Day %d" % target_day
 	start_btn.custom_minimum_size = Vector2(170.0, 40.0)
-	start_btn.pressed.connect(func(): get_tree().change_scene_to_file(NEXT_SCENE_PATH))
+	start_btn.pressed.connect(_on_continue_pressed)
 	btn_row.add_child(start_btn)
+
+
+func _on_continue_pressed() -> void:
+	if PlayerData.day < 1:
+		PlayerData.day = 1
+		PlayerData.save_data()
+	get_tree().change_scene_to_file(PlayerData.get_day_scene_path())
 
 
 class _PointerArrow:

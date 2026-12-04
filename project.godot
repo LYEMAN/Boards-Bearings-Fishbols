@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 OrderManager="*res://Scripts/order_manager.gd"
 PlayerData="*res://Scripts/player_data.gd"
 DialogueManager="*uid://c3rodes2l3gxb"
+BackgroundManager="*res://Scripts/background_manager.gd"
 
 [dialogue_manager]
 
@@ -73,11 +74,7 @@ pause={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://Resources/dialogue/test.dialogue", "res://Resources/dialogue/intro.dialogue")
-
-[internationalization]
-
-locale/translations_pot_files=PackedStringArray("res://Resources/dialogue/test.dialogue", "res://Resources/dialogue/skating_tutorial.dialogue", "res://Resources/dialogue/cooking_tutorial.dialogue")
+locale/translations_pot_files=PackedStringArray("res://Resources/dialogue/test.dialogue", "res://Resources/dialogue/intro.dialogue", "res://Resources/dialogue/skating_tutorial.dialogue", "res://Resources/dialogue/cooking_tutorial.dialogue")
 
 [layer_names]
 

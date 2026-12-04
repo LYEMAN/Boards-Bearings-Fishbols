@@ -146,6 +146,7 @@ func _on_tutorial_button_pressed() -> void:
 func _on_day_timer_timeout() -> void:
 	_set_paused(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	PlayerData.day = current_day
 	PlayerData.sync_from_order_manager()
 	OrderManager.clear_orders()
 	OrderManager.paused = true
