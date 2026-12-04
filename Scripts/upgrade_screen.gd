@@ -87,25 +87,26 @@ func _create_upgrade_row(stat_id: String) -> Control:
 	card.add_child(row)
 
 	# Image / icon slot (64x64)
-	var icon_frame := PanelContainer.new()
-	icon_frame.custom_minimum_size = Vector2(64, 64)
-	var icon_style := StyleBoxFlat.new()
-	icon_style.bg_color = Color(0.13, 0.11, 0.08, 1)
-	icon_style.set_corner_radius_all(0)
-	icon_style.set_border_width_all(1)
-	icon_style.border_color = Color(1, 1, 1, 0.18)
-	icon_style.set_content_margin_all(4)
-	icon_frame.add_theme_stylebox_override("panel", icon_style)
-	row.add_child(icon_frame)
-
 	var tex := _resolve_icon(stat_id, def)
 	if tex:
 		var icon_rect := TextureRect.new()
+		icon_rect.custom_minimum_size = Vector2(64, 64)
 		icon_rect.texture = tex
 		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon_frame.add_child(icon_rect)
+		row.add_child(icon_rect)
 	else:
+		var icon_frame := PanelContainer.new()
+		icon_frame.custom_minimum_size = Vector2(64, 64)
+		var icon_style := StyleBoxFlat.new()
+		icon_style.bg_color = Color(0.13, 0.11, 0.08, 1)
+		icon_style.set_corner_radius_all(0)
+		icon_style.set_border_width_all(1)
+		icon_style.border_color = Color(1, 1, 1, 0.18)
+		icon_style.set_content_margin_all(4)
+		icon_frame.add_theme_stylebox_override("panel", icon_style)
+		row.add_child(icon_frame)
+
 		var placeholder := Label.new()
 		placeholder.text = "IMG"
 		placeholder.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -170,13 +170,21 @@ func _draw_pieces(tint: Color, w: float, h: float) -> void:
 			rim_y = -h * 0.3
 		FoodData.ContainerStyle.PLATE:
 			rim_y = -h * 0.2
-	# Texture has padding around the food; scale so the visible part matches food.size.
-	var tex_scale: Vector2 = food.size / food.texture_visible_size
-	var tex_size: Vector2 = food.texture.get_size() * tex_scale
-	for o in _piece_offsets:
+	# Scale so the visible food matches food.size regardless of sprite dimensions.
+	var longest_target: float = maxf(food.size.x, food.size.y)
+	for i in _piece_offsets.size():
+		var o: Vector3 = _piece_offsets[i]
+		var piece_tex: Texture2D = food.pick_texture(food.raw_textures, i)
+		if piece_tex == null:
+			piece_tex = food.texture
+		if piece_tex == null:
+			continue
+		var longest_tex: float = maxf(float(piece_tex.get_width()), float(piece_tex.get_height()))
+		var tex_scale: float = longest_target / maxf(longest_tex, 1.0)
+		var tex_size: Vector2 = piece_tex.get_size() * tex_scale
 		var center := Vector2(o.x * w, rim_y - o.y * food.size.y * 0.6)
 		draw_set_transform(center + Vector2(sin(_shake * 40.0) * 8.0 * _shake, 0), o.z, Vector2.ONE)
-		draw_texture_rect(food.texture, Rect2(-tex_size * 0.5 + food.texture_offset * tex_scale, tex_size), false, food.raw_color * tint)
+		draw_texture_rect(piece_tex, Rect2(-tex_size * 0.5 + food.texture_offset * tex_scale, tex_size), false, food.raw_color * tint)
 	draw_set_transform(Vector2(sin(_shake * 40.0) * 8.0 * _shake, 0))
 
 

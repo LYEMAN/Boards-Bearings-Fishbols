@@ -25,6 +25,12 @@ var hovered: bool = false:
 			hovered = value
 			queue_redraw()
 
+var selected: bool = false:
+	set(value):
+		if selected != value:
+			selected = value
+			queue_redraw()
+
 ## Stored entries: { "food_id": StringName, "quality": float, "burnt": bool, "raw": bool }
 var stored: Array[Dictionary] = []
 
@@ -68,7 +74,7 @@ func accepts_food(food: FoodData) -> bool:
 ## Attempts to pack `item` into this container. Returns { "ok": bool, "message": String }.
 func try_add_item(item: FriedItem) -> Dictionary:
 	if not accepts_food(item.food):
-		var right_place := "a Plastic Cup" if item.food.serve_in == FoodData.ServeContainer.PLASTIC_CUP else ("a Small Paper Bag" if item.food.serve_in == FoodData.ServeContainer.PAPER_BAG else "a Stick (Skewer)")
+		var right_place := "a Plastic Cup" if item.food.serve_in == FoodData.ServeContainer.PLASTIC_CUP else ("a Small Paper Bag" if item.food.serve_in == FoodData.ServeContainer.PAPER_BAG else "a Skewer")
 		return { "ok": false, "message": "%s goes in %s!" % [item.food.display_name, right_place] }
 	if not item.is_ready_to_serve():
 		return { "ok": false, "message": item.missing_serve_reason() }
@@ -124,7 +130,11 @@ func clear_all() -> void:
 func _draw() -> void:
 	var w: float = size.x
 	var h: float = size.y
-	if hovered:
+	if kind == Kind.SKEWER and selected:
+		var sel_rect := Rect2(-w * 0.5 - 10, -h - 20, w + 20, h + 30)
+		draw_rect(sel_rect, Color(1.0, 0.85, 0.35, 0.28))
+		draw_rect(sel_rect, Color("ffd166"), false, 4.0)
+	elif hovered:
 		draw_rect(Rect2(-w * 0.5 - 10, -h - 20, w + 20, h + 30), Color(1, 1, 1, 0.14))
 
 	if texture:
@@ -162,3 +172,11 @@ func _draw() -> void:
 	var pos := Vector2(-w * 0.5 - 30, 34)
 	draw_string_outline(font, pos, get_title(), HORIZONTAL_ALIGNMENT_CENTER, w + 60, 24, 6, Color.BLACK)
 	draw_string(font, pos, get_title(), HORIZONTAL_ALIGNMENT_CENTER, w + 60, 24, Color.WHITE)
+
+	if kind == Kind.SKEWER:
+		var badge_size := Vector2(38, 38)
+		var badge_pos := Vector2(-badge_size.x * 0.5, -h - 32)
+		var badge_rect := Rect2(badge_pos, badge_size)
+		draw_rect(badge_rect, Color("ffd166") if selected else Color(0.1, 0.08, 0.06, 0.9))
+		draw_rect(badge_rect, Color.BLACK if selected else Color("ffd166"), false, 2.0)
+		draw_string(font, badge_pos + Vector2(0, 28), "3", HORIZONTAL_ALIGNMENT_CENTER, badge_size.x, 24, Color.BLACK if selected else Color.WHITE)

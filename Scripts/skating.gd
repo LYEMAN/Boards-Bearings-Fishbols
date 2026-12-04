@@ -30,6 +30,33 @@ extends Node2D
 ## Pixels per "meter" for the distance readout in the HUD.
 @export var pixels_per_meter: float = 50.0
 
+@export_group("Debug Upgrades (-1 = Use PlayerData)")
+@export_range(-1, 5) var debug_skate_speed_level: int = -1:
+	set(value):
+		debug_skate_speed_level = value
+		if is_node_ready():
+			_apply_debug_upgrades()
+@export_range(-1, 5) var debug_ollie_height_level: int = -1:
+	set(value):
+		debug_ollie_height_level = value
+		if is_node_ready():
+			_apply_debug_upgrades()
+@export_range(-1, 5) var debug_sticker_bomb_level: int = -1:
+	set(value):
+		debug_sticker_bomb_level = value
+		if is_node_ready():
+			_apply_debug_upgrades()
+@export_range(-1, 5) var debug_super_sneakers_level: int = -1:
+	set(value):
+		debug_super_sneakers_level = value
+		if is_node_ready():
+			_apply_debug_upgrades()
+@export_range(-1, 5) var debug_waxxed_deck_level: int = -1:
+	set(value):
+		debug_waxxed_deck_level = value
+		if is_node_ready():
+			_apply_debug_upgrades()
+
 const SFX_DELIVERY_SUCCESS: AudioStream = preload("res://Sounds/Combo/delivery_success.mp3")
 
 var player: Skater
@@ -52,10 +79,29 @@ var _cursor_freed: bool = false
 @onready var _ground_rect: ColorRect = get_node_or_null("ColorRect")
 
 
+func _apply_debug_upgrades() -> void:
+	var overrides := {
+		"skate_speed": debug_skate_speed_level,
+		"ollie_height": debug_ollie_height_level,
+		"sticker_bomb": debug_sticker_bomb_level,
+		"super_sneakers": debug_super_sneakers_level,
+		"waxxed_deck": debug_waxxed_deck_level,
+	}
+	var any_override := false
+	for stat_id in overrides:
+		var lv: int = overrides[stat_id]
+		if lv >= 0:
+			PlayerData.set_stat_level(stat_id, lv)
+			any_override = true
+	if any_override:
+		PlayerData.apply_stats_to_player(player)
+
+
 func _ready() -> void:
 	player = get_node_or_null(player_path) as Skater
 	if player:
 		_player_spawn_local = to_local(player.global_position)
+	_apply_debug_upgrades()
 
 	_hud = SkatingHUD.new()
 	add_child(_hud)

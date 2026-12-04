@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://srhdp621e0e3"
-path="res://.godot/imported/wok.png-53315d68b37c3645f3af4e9e121b42e2.ctex"
+uid="uid://dvi6vr5jufcw6"
+path="res://.godot/imported/battered_pinaypay_1.png-fd3a036fc58915f30dfbc5bfee6cacba.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/wok.png"
-dest_files=["res://.godot/imported/wok.png-53315d68b37c3645f3af4e9e121b42e2.ctex"]
+source_file="res://Assets/FOOD/battered_pinaypay_1.png"
+dest_files=["res://.godot/imported/battered_pinaypay_1.png-fd3a036fc58915f30dfbc5bfee6cacba.ctex"]
 
 [params]
 

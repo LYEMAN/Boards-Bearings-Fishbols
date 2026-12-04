@@ -17,8 +17,8 @@ const DONENESS_NAMES := ["Raw", "Golden", "Burnt"]
 @export var food: FoodData
 
 ## How hard the piece follows the mouse while held.
-@export var hold_stiffness: float = 22.0
-@export var hold_max_speed: float = 4500.0
+@export var hold_stiffness: float = 55.0
+@export var hold_max_speed: float = 8000.0
 @export var flip_duration: float = 0.35
 @export var flip_hop: float = 420.0
 
@@ -38,12 +38,14 @@ var has_sugar: bool = false
 var is_wrapped: bool = false
 var is_cut_piece: bool = false
 var is_skewered: bool = false
+var variation_index: int = 0
 
 var _oil: Node2D = null
 var _last_burn_mult: float = 1.0
 var _flip_time_left: float = 0.0
 var _flip_target: float = 0.0
 var _was_perfect: bool = false
+var _saved_z_index: int = 0
 var _material: ShaderMaterial
 var _smoke: CPUParticles2D
 
@@ -58,6 +60,7 @@ func _ready() -> void:
 	collision_layer = 2          # food
 	collision_mask = 1 | 2 | 4   # world, food, utensil
 	mass = food.mass
+	variation_index = randi() % food.get_variation_count()
 	continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 	_build_shape()
 	_build_sprite()
@@ -89,12 +92,61 @@ func _effective_size() -> Vector2:
 
 
 func _build_sprite() -> void:
-	sprite.texture = food.texture
-	sprite.offset = food.texture_offset
-	sprite.scale = _effective_size() / food.texture_visible_size
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_refresh_sprite()
 	if sprite.material is ShaderMaterial:
 		_material = (sprite.material as ShaderMaterial).duplicate()
 		sprite.material = _material
+
+
+func _refresh_sprite() -> void:
+	if sprite == null or food == null:
+		return
+	var tex: Texture2D = _resolve_texture()
+	sprite.texture = tex
+	sprite.offset = food.texture_offset
+	if tex != null:
+		var target: Vector2 = _effective_size()
+		var longest_tex: float = maxf(float(tex.get_width()), float(tex.get_height()))
+		var longest_target: float = maxf(target.x, target.y)
+		var s: float = longest_target / maxf(longest_tex, 1.0)
+		sprite.scale = Vector2(s, s)
+
+
+func _resolve_texture() -> Texture2D:
+	if is_skewered and food.skewered_texture != null:
+		return food.skewered_texture
+	if is_cut_piece and not food.cooked_cut_textures.is_empty():
+		return food.pick_texture(food.cooked_cut_textures, variation_index)
+	if doneness != Doneness.RAW:
+		if has_sugar and food.needs_sugar_after and not food.sugar_after_textures.is_empty():
+			return food.pick_texture(food.sugar_after_textures, variation_index)
+		if not food.cooked_textures.is_empty():
+			return food.pick_texture(food.cooked_textures, variation_index)
+	if is_wrapped and not food.wrapped_textures.is_empty():
+		return food.pick_texture(food.wrapped_textures, variation_index)
+	if has_batter and not food.battered_textures.is_empty():
+		return food.pick_texture(food.battered_textures, variation_index)
+	if has_sugar and food.needs_sugar_before and not food.sugar_before_textures.is_empty():
+		return food.pick_texture(food.sugar_before_textures, variation_index)
+	if is_fan_cut and not food.fan_cut_textures.is_empty():
+		return food.pick_texture(food.fan_cut_textures, variation_index)
+	if not food.raw_textures.is_empty():
+		return food.pick_texture(food.raw_textures, variation_index)
+	return food.texture
+
+
+func _uses_dedicated_cooked_sprite() -> bool:
+	if is_skewered and food.skewered_texture != null:
+		return true
+	if is_cut_piece and not food.cooked_cut_textures.is_empty():
+		return true
+	if doneness != Doneness.RAW:
+		if has_sugar and food.needs_sugar_after and not food.sugar_after_textures.is_empty():
+			return true
+		if not food.cooked_textures.is_empty():
+			return true
+	return false
 
 
 func _build_smoke() -> void:
@@ -204,7 +256,7 @@ func missing_serve_reason() -> String:
 	if food.cut_pieces_after_cook > 0 and not is_cut_piece:
 		return "Cut %s into %d pieces with Scissors first!" % [food.display_name, food.cut_pieces_after_cook]
 	if food.skewer_count > 0 and not is_skewered:
-		return "Skewer %d %s with Sticks first!" % [food.skewer_count, food.display_name]
+		return "Skewer %d %s with Skewer first!" % [food.skewer_count, food.display_name]
 	return ""
 
 
@@ -213,6 +265,7 @@ func apply_fan_cut() -> bool:
 		return false
 	is_fan_cut = true
 	update_ready_to_cook()
+	_refresh_sprite()
 	queue_redraw()
 	return true
 
@@ -224,6 +277,7 @@ func apply_batter() -> bool:
 		return false
 	has_batter = true
 	update_ready_to_cook()
+	_refresh_sprite()
 	queue_redraw()
 	return true
 
@@ -234,11 +288,13 @@ func apply_sugar() -> bool:
 	if food.needs_sugar_before and doneness == Doneness.RAW:
 		has_sugar = true
 		update_ready_to_cook()
+		_refresh_sprite()
 		queue_redraw()
 		return true
 	if food.needs_sugar_after and doneness != Doneness.RAW:
 		has_sugar = true
 		update_ready_to_cook()
+		_refresh_sprite()
 		queue_redraw()
 		return true
 	return false
@@ -251,6 +307,7 @@ func apply_wrap() -> bool:
 		return false
 	is_wrapped = true
 	update_ready_to_cook()
+	_refresh_sprite()
 	queue_redraw()
 	return true
 
@@ -327,15 +384,14 @@ func get_side_color(side: int) -> Color:
 	if p < food.cook_time_golden:
 		return food.raw_color.lerp(food.golden_color, p / food.cook_time_golden)
 	var t: float = clampf(inverse_lerp(food.cook_time_golden, get_burn_time(), p), 0.0, 1.0)
+	var cooked_base: Color = Color.WHITE if _uses_dedicated_cooked_sprite() else food.golden_color
 	# Stay golden for the first part of the window, then darken quickly.
-	return food.golden_color.lerp(food.burnt_color, t * t)
+	return cooked_base.lerp(food.burnt_color, t * t)
 
 
 func _update_look() -> void:
 	if _material == null:
 		return
-	_material.set_shader_parameter("side_a_color", get_side_color(SIDE_A))
-	_material.set_shader_parameter("side_b_color", get_side_color(SIDE_B))
 
 	var a := get_side_doneness(SIDE_A)
 	var b := get_side_doneness(SIDE_B)
@@ -347,9 +403,13 @@ func _update_look() -> void:
 	if new_doneness != doneness:
 		doneness = new_doneness
 		update_ready_to_cook()
+		_refresh_sprite()
 		doneness_changed.emit(self, doneness)
 		if doneness == Doneness.COOKED:
 			_pulse()
+
+	_material.set_shader_parameter("side_a_color", get_side_color(SIDE_A))
+	_material.set_shader_parameter("side_b_color", get_side_color(SIDE_B))
 
 
 ## Little white flash + pop when both sides turn golden, so the player notices.
@@ -376,6 +436,9 @@ func flip() -> void:
 
 
 func hold(collide: bool = true) -> void:
+	if not is_held:
+		_saved_z_index = z_index
+	z_index = 10
 	is_held = true
 	freeze = false
 	_flip_time_left = 0.0
@@ -394,6 +457,7 @@ func hold(collide: bool = true) -> void:
 
 func release() -> void:
 	is_held = false
+	z_index = _saved_z_index
 	gravity_scale = 1.0
 	collision.set_deferred("disabled", false)
 	collision_layer = 2
@@ -416,13 +480,22 @@ func set_plated(plated: bool) -> void:
 	freeze = plated
 
 
+func _process(_delta: float) -> void:
+	if is_held and collision_layer == 0:
+		global_position = hold_target
+
+
 func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
 	if is_plated:
 		return
 
 	if is_held:
-		var to_target: Vector2 = hold_target - state.transform.origin
-		state.linear_velocity = (to_target * hold_stiffness).limit_length(hold_max_speed)
+		if collision_layer == 0:
+			state.transform = Transform2D(state.transform.get_rotation(), hold_target)
+			state.linear_velocity = Vector2.ZERO
+		else:
+			var to_target: Vector2 = hold_target - state.transform.origin
+			state.linear_velocity = (to_target * hold_stiffness).limit_length(hold_max_speed)
 		state.angular_velocity *= 0.85
 		return
 
@@ -444,21 +517,24 @@ func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
 
 func _draw() -> void:
 	var s: Vector2 = _effective_size()
-	if is_fan_cut:
+	if is_fan_cut and food.fan_cut_textures.is_empty():
 		# Fan lines placeholder for cut Pinaypay banana.
 		for i in range(-1, 2):
 			draw_line(Vector2(0, s.y * 0.35), Vector2(i * s.x * 0.28, -s.y * 0.4), Color("f7e3a1"), 3)
-	if has_batter:
+	if has_batter and food.battered_textures.is_empty():
 		draw_arc(Vector2.ZERO, maxf(s.x, s.y) * 0.46, 0, TAU, 24, Color("f6c270"), 4)
 	if has_sugar:
-		for p in [Vector2(-s.x * 0.2, -4), Vector2(s.x * 0.15, 3), Vector2(0, -8), Vector2(s.x * 0.25, -2)]:
-			draw_circle(p, 3.0, Color("fff8e7"))
-	if is_wrapped:
+		var missing_before: bool = food.needs_sugar_before and food.sugar_before_textures.is_empty()
+		var missing_after: bool = food.needs_sugar_after and food.sugar_after_textures.is_empty()
+		if missing_before or missing_after:
+			for p in [Vector2(-s.x * 0.2, -4), Vector2(s.x * 0.15, 3), Vector2(0, -8), Vector2(s.x * 0.25, -2)]:
+				draw_circle(p, 3.0, Color("fff8e7"))
+	if is_wrapped and food.wrapped_textures.is_empty():
 		draw_rect(Rect2(-s.x * 0.42, -s.y * 0.36, s.x * 0.84, s.y * 0.72), Color(0.95, 0.88, 0.72, 0.45))
-	if is_skewered:
-		# Bamboo skewer stick through the pieces.
+	if is_skewered and food.skewered_texture == null:
+		# Bamboo skewer through the pieces.
 		draw_line(Vector2(-s.x * 0.65, 0), Vector2(s.x * 0.65, 0), Color("c8a165"), 6)
-	if is_cut_piece and food.cut_pieces_after_cook > 1:
+	if is_cut_piece and food.cut_pieces_after_cook > 1 and food.cooked_cut_textures.is_empty():
 		# Visual cut lines across the clump of pieces.
 		for i in range(1, food.cut_pieces_after_cook):
 			var x: float = lerpf(-s.x * 0.35, s.x * 0.35, float(i) / float(food.cut_pieces_after_cook))
