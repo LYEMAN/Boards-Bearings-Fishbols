@@ -18,8 +18,8 @@ signal body_exited_oil(body: Node2D)
 
 @export_group("Look")
 @export var surface_line_thickness: float = 1.0
-@export var surface_color: Color = Color("ae741cff")
-@export var water_fill_color: Color = Color("e29b45ff")
+@export var surface_color: Color = Color(0.682, 0.455, 0.11, 0.72)
+@export var water_fill_color: Color = Color(0.886, 0.608, 0.271, 0.45)
 
 @export_group("Ripples")
 @export_range(0.0, 1000.0) var water_physics_speed: float = 80.0
@@ -51,6 +51,8 @@ signal body_exited_oil(body: Node2D)
 	set(value):
 		heat = value
 		_update_bubbles()
+## Multiplier on how long food stays golden before burning (from Higher Quality Oil upgrade).
+@export var burn_window_multiplier: float = 1.0
 
 @export_group("Bubbles")
 @export var bubbles_enabled: bool = true

@@ -6,6 +6,21 @@ extends Resource
 @export var id: StringName = &"fishball"
 @export var display_name: String = "Fishball"
 
+@export_group("Campaign")
+## First campaign day (1-9) this food appears in the ingredient shelf and in customer orders.
+@export_range(1, 9) var unlock_day: int = 1
+## Difficulty rating used to budget customer orders per day.
+@export_range(1, 10) var difficulty_value: int = 1
+
+@export_group("Container")
+## Sprite for this food's container on the shelf (falls back to procedural shape if empty).
+@export var container_texture: Texture2D
+## What the raw pieces sit in on the ingredient shelf (used if container_texture is empty).
+@export var container_style: ContainerStyle = ContainerStyle.TUB
+@export var container_color: Color = Color("3a7bd5")
+
+enum ContainerStyle { TUB, BOWL, TRAY, PLATE, BASKET, CRATE }
+
 @export_group("Look")
 @export var texture: Texture2D = preload("res://Assets/fishball.png")
 ## Size of ONE piece in the world, in pixels (x = length, y = thickness).
@@ -24,14 +39,32 @@ extends Resource
 @export var cook_time_golden: float = 6.0
 ## Seconds at heat 1.0, facing down, for one side to burn.
 @export var cook_time_burnt: float = 16.0
+## If false, both sides cook evenly without flipping (kwek-kwek, turon, banana/kamote cue).
+@export var needs_flip: bool = true
 ## How fast the side facing UP cooks compared to the side facing down (0..1).
 ## Low values mean the piece must be flipped / stirred to cook evenly.
 @export_range(0.0, 1.0) var top_side_rate: float = 0.5
 ## How strongly a cooked piece floats up in the oil (fishballs float when done!). 0 = never.
 @export var float_strength: float = 0.5
+## Target depth in oil (0.0 = top surface, 0.55 = middle-bottom of wok).
+@export_range(0.0, 0.9) var float_target_depth: float = 0.0
 @export var mass: float = 0.1
 ## How much the oil temperature drops when a raw piece goes in.
 @export var oil_cooling: float = 0.02
+
+@export_group("Prep & Serving")
+@export var needs_fan_cut: bool = false
+@export var needs_batter: bool = false
+@export var needs_sugar_before: bool = false
+@export var needs_wrap: bool = false
+@export var needs_sugar_after: bool = false
+## How many cut pieces this food splits into when clicked with scissors after cooking (0 = none).
+@export var cut_pieces_after_cook: int = 0
+## How many pieces must be skewered onto a stick to form 1 order unit (0 = not skewered).
+@export var skewer_count: int = 0
+@export var serve_in: ServeContainer = ServeContainer.PLASTIC_CUP
+
+enum ServeContainer { PLASTIC_CUP, PAPER_BAG, SKEWER }
 
 @export_group("Selling")
 ## Price per piece, in pesos.
@@ -52,3 +85,15 @@ func random_quantity() -> int:
 	var step: int = maxi(order_step, 1)
 	var steps: int = maxi((order_max - order_min) / step, 0)
 	return order_min + randi_range(0, steps) * step
+
+
+func allowed_quantities() -> Array[int]:
+	var result: Array[int] = []
+	var step: int = maxi(order_step, 1)
+	var q: int = order_min
+	while q <= order_max:
+		result.append(q)
+		q += step
+	if result.is_empty():
+		result.append(maxi(order_min, 1))
+	return result

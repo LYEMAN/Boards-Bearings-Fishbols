@@ -1,27 +1,59 @@
 [gd_scene format=3 uid="uid://bwlpu4fhfqjk1"]
 
-[ext_resource type="Texture2D" uid="uid://srhdp621e0e3" path="res://Assets/wok.png" id="1_e6io5"]
+[ext_resource type="Texture2D" uid="uid://cjvu7scws1h8" path="res://Assets/STALL/stove_wok.png" id="1_e6io5"]
 [ext_resource type="Script" uid="uid://duk56kx2mvgvk" path="res://Scripts/oil.gd" id="2_ifsf5"]
+[ext_resource type="Texture2D" uid="uid://q0j51rtsnfoe" path="res://Assets/STALL/wok_front.png" id="3_080cn"]
+[ext_resource type="Script" uid="uid://cjkjv0hhqqjce" path="res://Scripts/heat_meter.gd" id="3_meter"]
+[ext_resource type="Texture2D" uid="uid://bb4muhab53eyu" path="res://Assets/STALL/stovetop.png" id="4_a360n"]
+[ext_resource type="Script" uid="uid://ddpmklnv5bbu2" path="res://Scripts/wok_knob.gd" id="5_knob"]
 
 [node name="Wok" type="StaticBody2D" unique_id=1384695548]
 collision_mask = 0
 
 [node name="WokBack" type="Sprite2D" parent="." unique_id=1170831958]
 z_index = -2
-position = Vector2(606, 602)
+texture_filter = 1
+position = Vector2(606, 668)
+scale = Vector2(4, 4)
 texture = ExtResource("1_e6io5")
 
 [node name="oil" type="Node2D" parent="." unique_id=1295294745]
-z_index = -1
-position = Vector2(65, 386)
+position = Vector2(61, 411)
 script = ExtResource("2_ifsf5")
-water_size = Vector2(1080, 465.6)
+water_size = Vector2(1000, 350)
 segment_count = 128
 surface_line_thickness = 15.0
 detect_mask = 3
 buoyancy = 0.898
 metadata/_custom_type_script = "uid://duk56kx2mvgvk"
 
+[node name="WokFront" type="Sprite2D" parent="." unique_id=1855405462]
+z_index = 1
+texture_filter = 1
+position = Vector2(606, 668)
+scale = Vector2(4, 4)
+texture = ExtResource("3_080cn")
+
+[node name="StoveTop" type="Sprite2D" parent="." unique_id=883421712]
+z_index = -3
+texture_filter = 1
+position = Vector2(550, 775)
+scale = Vector2(4, 4)
+texture = ExtResource("4_a360n")
+
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=504184482]
 build_mode = 1
-polygon = PackedVector2Array(62, 388, 78, 510, 112, 597, 163, 671, 248, 749, 339, 813, 434, 845, 482, 861, 709, 861, 883, 800, 987, 730, 1079, 627, 1132, 540, 1147, 478, 1147, 382, 1178, 381, 1166, 528, 1131, 602, 1092, 666, 1030, 749, 957, 813, 886, 848, 794, 877, 734, 893, 649, 896, 507, 885, 394, 873, 319, 843, 257, 813, 204, 772, 165, 721, 112, 650, 75, 586, 46, 522, 36, 473, 38, 381)
+polygon = PackedVector2Array(33, 381, 64, 512, 110, 581, 186, 661, 327, 736, 470, 775, 651, 770, 814, 722, 945, 647, 1019, 566, 1071, 450, 1081, 382, 1055, 382, 1030, 488, 982, 571, 893, 651, 777, 714, 628, 746, 527, 751, 394, 731, 278, 687, 213, 650, 150, 586, 106, 519, 70, 436, 62, 381)
+
+[node name="HeatMeter" type="Node2D" parent="." unique_id=63933542 node_paths=PackedStringArray("oil_node", "stove_top")]
+z_index = -3
+position = Vector2(142, 852)
+script = ExtResource("3_meter")
+oil_node = NodePath("../oil")
+stove_top = NodePath("../StoveTop")
+
+[node name="WokKnob" type="Node2D" parent="." unique_id=754104748]
+z_index = 5
+texture_filter = 1
+position = Vector2(1045, 870)
+script = ExtResource("5_knob")

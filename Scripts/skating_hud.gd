@@ -26,6 +26,7 @@ var _deliveries_label: Label
 var _toast: Label
 var _toast_tween: Tween
 var _tier_badge: _TierPopBadge
+var _hint_label: Label
 
 
 func _ready() -> void:
@@ -89,16 +90,16 @@ func _ready() -> void:
 	_tier_badge.setup_base_y(_tier_badge.offset_top, _tier_badge.offset_bottom)
 
 	# Bottom-left underneath Trick Stick: minimal Tab / Esc hint only.
-	var hint := _label("Tab: Kitchen / Skatepark   |   Esc: Free Cursor", 13, Color(1, 1, 1, 0.78))
-	hint.anchor_left = 0.0
-	hint.anchor_right = 0.0
-	hint.anchor_top = 1.0
-	hint.anchor_bottom = 1.0
-	hint.offset_left = 20.0
-	hint.offset_right = 380.0
-	hint.offset_top = -28.0
-	hint.offset_bottom = -6.0
-	root.add_child(hint)
+	_hint_label = _label("Tab: Kitchen / Skatepark   |   Esc: Free Cursor", 13, Color(1, 1, 1, 0.78))
+	_hint_label.anchor_left = 0.0
+	_hint_label.anchor_right = 0.0
+	_hint_label.anchor_top = 1.0
+	_hint_label.anchor_bottom = 1.0
+	_hint_label.offset_left = 20.0
+	_hint_label.offset_right = 380.0
+	_hint_label.offset_top = -28.0
+	_hint_label.offset_bottom = -6.0
+	root.add_child(_hint_label)
 
 	OrderManager.money_changed.connect(set_money)
 	set_pool(0, false)
@@ -122,6 +123,11 @@ func set_pool(pesos: int, carrying: bool) -> void:
 
 func set_deliveries(text: String) -> void:
 	_deliveries_label.text = text
+
+
+func set_bottom_hint(text: String) -> void:
+	if _hint_label:
+		_hint_label.text = text
 
 
 func show_combo_tier(tier: String, trick_count: int) -> void:
@@ -154,7 +160,7 @@ func _panel(parent: Control) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.1, 0.08, 0.06, 0.85)
-	style.set_corner_radius_all(8)
+	style.set_corner_radius_all(0)
 	style.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel", style)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE

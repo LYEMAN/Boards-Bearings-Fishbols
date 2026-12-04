@@ -2,12 +2,16 @@ extends Node2D
 
 const UPGRADE_SCENE_PATH := "res://Scenes/upgrade_screen.tscn"
 
+## Campaign day for this scene (1-9). 0 = use PlayerData.day.
+@export_range(0, 9) var day_number: int = 0
+
 @onready var cooking: Node2D = $Cooking
 @onready var skating: SkatingArea = $Skating
 @onready var cooking_hud: CookingHUD = $Cooking/HUD
 @onready var cooking_camera: Camera2D = $Cooking/Camera2D
 @onready var skating_camera: Camera2D = $Skating/Node2D/CharacterBody2D/Camera2D
 @onready var stove: Stove = $Cooking/Stove
+@onready var stirrer: Stirrer = $Cooking/Stirrer
 @onready var skater: CharacterBody2D = $Skating/Node2D/CharacterBody2D
 @onready var cooking_button: Button = $SceneSwitcher/HBoxContainer/CookingButton
 @onready var skating_button: Button = $SceneSwitcher/HBoxContainer/SkatingButton
@@ -20,6 +24,11 @@ const UPGRADE_SCENE_PATH := "res://Scenes/upgrade_screen.tscn"
 var current_day: int = 1
 
 
+func _enter_tree() -> void:
+	var active_day: int = day_number if day_number > 0 else maxi(PlayerData.day, 1)
+	FoodCatalog.day_override = active_day
+
+
 func _ready() -> void:
 	get_tree().paused = false
 	pause_layer.visible = false
@@ -27,10 +36,20 @@ func _ready() -> void:
 	OrderManager.paused = false
 	PlayerData.sync_to_order_manager()
 	PlayerData.apply_stats_to_stove(stove)
+	PlayerData.apply_stats_to_stirrer(stirrer)
 	PlayerData.apply_stats_to_player(skater)
+	current_day = day_number if day_number > 0 else maxi(PlayerData.day, 1)
+	if skating and current_day > 1:
+		skating.regenerate_park(current_day, false)
+
 	_update_day_button_text()
 	show_scene(cooking)
 	_update_timer_label()
+
+	if current_day in [2, 4, 5, 7] and cooking:
+		var tutorial := FoodTutorial.new()
+		add_child(tutorial)
+		tutorial.start(current_day, cooking, day_timer)
 
 
 func _process(_delta: float) -> void:
@@ -92,7 +111,7 @@ func _update_timer_label() -> void:
 	var seconds_left: int = ceili(day_timer.time_left)
 	var mins: int = seconds_left / 60
 	var secs: int = seconds_left % 60
-	day_timer_label.text = "Day %d | %02d:%02d" % [PlayerData.day, mins, secs]
+	day_timer_label.text = "Day %d | %02d:%02d" % [current_day, mins, secs]
 
 
 func _on_cooking_button_pressed() -> void:
@@ -120,6 +139,9 @@ func _update_day_button_text() -> void:
 	if reset_park_button:
 		reset_park_button.text = "New Day: Reset Park (Day %d)" % current_day
 
+func _on_tutorial_button_pressed() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://Scenes/skating_tutorial.tscn")
 
 func _on_day_timer_timeout() -> void:
 	_set_paused(false)

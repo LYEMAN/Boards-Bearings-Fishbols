@@ -3,15 +3,33 @@
 [ext_resource type="PackedScene" uid="uid://bwlpu4fhfqjk1" path="res://Scenes/wok.tscn" id="1_0xm2m"]
 [ext_resource type="Script" uid="uid://drrvgjudqq8ot" path="res://Scripts/main.gd" id="1_h2yge"]
 [ext_resource type="Script" uid="uid://cb1yfdi8jxo0u" path="res://Scripts/stove.gd" id="3_stove"]
-[ext_resource type="Script" uid="uid://cmml0q25p578w" path="res://Scripts/serving_tray.gd" id="4_tray"]
 [ext_resource type="Script" uid="uid://befdokuu6m7xt" path="res://Scripts/trash_bin.gd" id="5_trash"]
 [ext_resource type="Script" uid="uid://b71r2pfy1jb28" path="res://Scripts/stirrer.gd" id="6_stir"]
 [ext_resource type="Script" uid="uid://iqgpya8dmfom" path="res://Scripts/kitchen_input.gd" id="7_input"]
 [ext_resource type="Script" uid="uid://br1ef1r2rbh5i" path="res://Scripts/customer_spawner.gd" id="8_spawner"]
 [ext_resource type="Script" uid="uid://baqfjag33xivu" path="res://Scripts/cooking_hud.gd" id="9_hud"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_counter"]
-size = Vector2(4500, 200)
+[ext_resource type="Script" uid="uid://cv2ppcwpmr1jc" path="res://Scripts/ingredient_shelf.gd" id="10_shelf"]
+[ext_resource type="Script" uid="uid://dynju0ev6f56w" path="res://Scripts/prep_station.gd" id="11_prep"]
+[ext_resource type="Script" uid="uid://4swiff01pcle" path="res://Scripts/serving_container.gd" id="12_serve"]
+[ext_resource type="Script" uid="uid://ei58dtv67y0q" path="res://Scripts/prep_board.gd" id="13_board"]
+[ext_resource type="Script" uid="uid://pyeops1hreor" path="res://Scripts/tool_spot.gd" id="14_tool"]
+[ext_resource type="Texture2D" uid="uid://7cpadjd7l4kr" path="res://Assets/STALL/table_and_shelf.png" id="15_table"]
+[ext_resource type="Texture2D" uid="uid://bu76y0dtpvxiv" path="res://Assets/STALL/plastic_cups.png" id="16_cup"]
+[ext_resource type="Texture2D" uid="uid://jkednefsoo03" path="res://Assets/STALL/small_paper_bags.png" id="17_bag"]
+[ext_resource type="Texture2D" uid="uid://c5i4xjiigut3l" path="res://Assets/STALL/skewers.png" id="18_skewers"]
+[ext_resource type="Texture2D" uid="uid://b7dynsfo07pfp" path="res://Assets/STALL/batter_bowl.png" id="19_batter"]
+[ext_resource type="Texture2D" uid="uid://dkmb6ocapctln" path="res://Assets/STALL/sugar_bowl.png" id="20_sugar"]
+[ext_resource type="Texture2D" uid="uid://0qs0htwcusq7" path="res://Assets/STALL/lupia_board.png" id="21_lumpia"]
+[ext_resource type="Texture2D" uid="uid://cvk0ghx7fitnt" path="res://Assets/STALL/scooper.png" id="22_scooper"]
+[ext_resource type="Texture2D" uid="uid://tvu5qrsn6auo" path="res://Assets/STALL/scissors.png" id="23_scissors"]
+[ext_resource type="Script" uid="uid://cpwgeywwcvb40" path="res://Scripts/ingredient_container.gd" id="24_icont"]
+[ext_resource type="Resource" uid="uid://cv4m3kajvqkvu" path="res://Resources/Foods/fishball.tres" id="25_fb"]
+[ext_resource type="Resource" uid="uid://mt40eg5n0s40" path="res://Resources/Foods/kwek_kwek.tres" id="26_kk"]
+[ext_resource type="Resource" uid="uid://dousro2rmras3" path="res://Resources/Foods/tempura.tres" id="27_tp"]
+[ext_resource type="Resource" uid="uid://c0n3w1j701d74" path="res://Resources/Foods/turon.tres" id="28_tr"]
+[ext_resource type="Resource" uid="uid://8naukpy46ypy" path="res://Resources/Foods/banana_cue.tres" id="29_bc"]
+[ext_resource type="Resource" uid="uid://bqe0sutppnwmn" path="res://Resources/Foods/kamote_cue.tres" id="30_kc"]
+[ext_resource type="Resource" uid="uid://b06kr5p8fj4kv" path="res://Resources/Foods/pinaypay.tres" id="31_pp"]
 
 [node name="main" type="Node2D" unique_id=762239492]
 script = ExtResource("1_h2yge")
@@ -27,42 +45,15 @@ offset_bottom = 60.0
 mouse_filter = 2
 color = Color(0.53, 0.71, 0.79, 1)
 
-[node name="StallCounter" type="ColorRect" parent="Background" unique_id=828021880]
+[node name="TableAndShelf" type="Sprite2D" parent="Background" unique_id=556746940]
 z_index = -3
-offset_left = -1500.0
-offset_top = 50.0
-offset_right = 3000.0
-offset_bottom = 770.0
-mouse_filter = 2
-color = Color(0.42, 0.26, 0.15, 1)
-
-[node name="CounterEdge" type="ColorRect" parent="Background" unique_id=1065698288]
-z_index = -3
-offset_left = -1500.0
-offset_top = 40.0
-offset_right = 3000.0
-offset_bottom = 70.0
-mouse_filter = 2
-color = Color(0.55, 0.35, 0.17, 1)
-
-[node name="WorkSurface" type="ColorRect" parent="Background" unique_id=756206154]
-z_index = -2
-offset_left = -1500.0
-offset_top = 760.0
-offset_right = 3000.0
-offset_bottom = 1400.0
-mouse_filter = 2
-color = Color(0.79, 0.72, 0.61, 1)
-
-[node name="Counter" type="StaticBody2D" parent="." unique_id=486176399]
-collision_mask = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Counter" unique_id=2077551898]
-position = Vector2(750, 860)
-shape = SubResource("RectangleShape2D_counter")
+texture_filter = 1
+position = Vector2(575, 250)
+scale = Vector2(4.09, 4.09)
+texture = ExtResource("15_table")
 
 [node name="Wok" parent="." unique_id=2061529451 instance=ExtResource("1_0xm2m")]
-position = Vector2(-30, -255)
+position = Vector2(10, 44)
 
 [node name="Stove" type="Node2D" parent="." unique_id=2004857701 node_paths=PackedStringArray("oil_node")]
 z_index = -2
@@ -70,14 +61,81 @@ position = Vector2(570, 738)
 script = ExtResource("3_stove")
 oil_node = NodePath("../Wok/oil")
 
-[node name="ServingTray" type="Node2D" parent="." unique_id=1706536522]
+[node name="PlasticCup" type="Node2D" parent="." unique_id=436332717]
 z_index = -1
-position = Vector2(1550, 760)
-script = ExtResource("4_tray")
+texture_filter = 1
+position = Vector2(1397, 921)
+script = ExtResource("12_serve")
+texture = ExtResource("16_cup")
+
+[node name="PaperBag" type="Node2D" parent="." unique_id=1683665300]
+z_index = -1
+texture_filter = 1
+position = Vector2(1635, 922)
+script = ExtResource("12_serve")
+kind = 1
+texture = ExtResource("17_bag")
+
+[node name="SkewerStand" type="Node2D" parent="." unique_id=2026896912]
+z_index = -1
+texture_filter = 1
+position = Vector2(1894, 920)
+script = ExtResource("12_serve")
+kind = 2
+texture = ExtResource("18_skewers")
+
+[node name="BatterBowl" type="Node2D" parent="." unique_id=924297013]
+z_index = -1
+texture_filter = 1
+position = Vector2(-261, 568)
+script = ExtResource("11_prep")
+texture = ExtResource("19_batter")
+
+[node name="PrepBoard" type="Node2D" parent="." unique_id=1829609610]
+z_index = -1
+texture_filter = 1
+position = Vector2(1604, 414)
+script = ExtResource("13_board")
+
+[node name="SugarBowl" type="Node2D" parent="." unique_id=1963244856]
+z_index = -1
+texture_filter = 1
+position = Vector2(1373, 589)
+script = ExtResource("11_prep")
+kind = 1
+texture = ExtResource("20_sugar")
+unlock_day = 4
+
+[node name="LumpiaBoard" type="Node2D" parent="." unique_id=1277034536]
+z_index = -1
+texture_filter = 1
+position = Vector2(1806, 613)
+script = ExtResource("11_prep")
+kind = 2
+texture = ExtResource("21_lumpia")
+unlock_day = 4
+
+[node name="ScooperSpot" type="Node2D" parent="." unique_id=839318360]
+z_index = -1
+texture_filter = 1
+position = Vector2(-77, 800)
+script = ExtResource("14_tool")
+texture = ExtResource("22_scooper")
+size = Vector2(120, 340)
+
+[node name="ScissorsSpot" type="Node2D" parent="." unique_id=2136857531]
+z_index = -1
+texture_filter = 1
+position = Vector2(-182, 755)
+script = ExtResource("14_tool")
+tool = 1
+texture = ExtResource("23_scissors")
+size = Vector2(132, 256)
 
 [node name="TrashBin" type="Node2D" parent="." unique_id=19925432]
 z_index = -1
-position = Vector2(-250, 760)
+texture_filter = 1
+position = Vector2(-528, 1002)
 script = ExtResource("5_trash")
 
 [node name="CustomerSpawner" type="Node2D" parent="." unique_id=2113467567]
@@ -92,25 +150,76 @@ position = Vector2(400, 0)
 [node name="Spot3" type="Marker2D" parent="CustomerSpawner" unique_id=1704083315]
 position = Vector2(800, 0)
 
+[node name="IngredientShelf" type="Node2D" parent="." unique_id=449300071]
+z_index = -2
+position = Vector2(-850, -330)
+script = ExtResource("10_shelf")
+
+[node name="FishballContainer" type="Node2D" parent="IngredientShelf" unique_id=1459860657]
+texture_filter = 1
+position = Vector2(123, 106)
+script = ExtResource("24_icont")
+food = ExtResource("25_fb")
+
+[node name="KwekKwekContainer" type="Node2D" parent="IngredientShelf" unique_id=1063004007]
+texture_filter = 1
+position = Vector2(435, 107)
+script = ExtResource("24_icont")
+food = ExtResource("26_kk")
+
+[node name="TempuraContainer" type="Node2D" parent="IngredientShelf" unique_id=1252355583]
+texture_filter = 1
+position = Vector2(134, 336)
+script = ExtResource("24_icont")
+food = ExtResource("27_tp")
+
+[node name="TuronContainer" type="Node2D" parent="IngredientShelf" unique_id=468977596]
+texture_filter = 1
+position = Vector2(428, 335)
+script = ExtResource("24_icont")
+food = ExtResource("28_tr")
+
+[node name="BananaCueContainer" type="Node2D" parent="IngredientShelf" unique_id=1724513625]
+texture_filter = 1
+position = Vector2(113, 560)
+script = ExtResource("24_icont")
+food = ExtResource("29_bc")
+
+[node name="KamoteCueContainer" type="Node2D" parent="IngredientShelf" unique_id=188610913]
+texture_filter = 1
+position = Vector2(428, 560)
+script = ExtResource("24_icont")
+food = ExtResource("30_kc")
+
+[node name="PinaypayContainer" type="Node2D" parent="IngredientShelf" unique_id=1997548625]
+texture_filter = 1
+position = Vector2(158, 804)
+script = ExtResource("24_icont")
+food = ExtResource("31_pp")
+
 [node name="Food" type="Node2D" parent="." unique_id=1072191123]
 
 [node name="Stirrer" type="AnimatableBody2D" parent="." unique_id=1241029544]
 z_index = 5
 script = ExtResource("6_stir")
 
-[node name="KitchenInput" type="Node2D" parent="." unique_id=507496569 node_paths=PackedStringArray("item_parent", "tray", "trash", "stirrer")]
+[node name="KitchenInput" type="Node2D" parent="." unique_id=507496569 node_paths=PackedStringArray("item_parent", "trash", "stirrer", "oil", "prep_board", "skewer_stand")]
 script = ExtResource("7_input")
 item_parent = NodePath("../Food")
-tray = NodePath("../ServingTray")
 trash = NodePath("../TrashBin")
 stirrer = NodePath("../Stirrer")
+oil = NodePath("../Wok/oil")
+prep_board = NodePath("../PrepBoard")
+skewer_stand = NodePath("../SkewerStand")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=913509650]
-position = Vector2(575, 180)
+position = Vector2(579, 193)
 zoom = Vector2(0.4, 0.4)
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1121089335 node_paths=PackedStringArray("kitchen", "tray", "stove")]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1121089335 node_paths=PackedStringArray("kitchen", "stove", "plastic_cup", "paper_bag", "skewer_stand")]
 script = ExtResource("9_hud")
 kitchen = NodePath("../KitchenInput")
-tray = NodePath("../ServingTray")
 stove = NodePath("../Stove")
+plastic_cup = NodePath("../PlasticCup")
+paper_bag = NodePath("../PaperBag")
+skewer_stand = NodePath("../SkewerStand")

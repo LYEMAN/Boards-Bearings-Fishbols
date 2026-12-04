@@ -1,0 +1,109 @@
+[gd_scene format=3 uid="uid://c3s0c35e8pry4"]
+
+[ext_resource type="PackedScene" uid="uid://ssvm11a7hmdv" path="res://Scenes/Player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://cqki8fxkmwx0s" path="res://Scripts/skating_tutorial.gd" id="2_tut"]
+[ext_resource type="Script" uid="uid://g1o1t5onssys" path="res://Scripts/grind_rail.gd" id="3_rail"]
+[ext_resource type="Script" uid="uid://c5pitgekhwhpe" path="res://Scripts/stair_set.gd" id="4_stair"]
+[ext_resource type="Script" uid="uid://6jvxrilb15ux" path="res://Scripts/skate_obstacle.gd" id="5_obs"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(3640, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(20, 1200)
+
+[node name="SkatingTutorial" type="Node2D" unique_id=559509494]
+script = ExtResource("2_tut")
+
+[node name="Node2D" parent="." unique_id=1367416878 instance=ExtResource("1_player")]
+position = Vector2(-1, 2)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=414420976]
+position = Vector2(0, 125)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1583646579]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_floor")
+debug_color = Color(0, 0.5523408, 0.91699, 0.41960785)
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=517541333]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=1842141941]
+position = Vector2(-1810, -450)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="StaticBody2D2" unique_id=1642468764]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2/StaticBody2D2" unique_id=16186033]
+position = Vector2(1810, -450)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=454658827]
+z_index = -2
+offset_left = -1800.0
+offset_top = 93.0
+offset_right = 1800.0
+offset_bottom = 128.0
+color = Color(0.42, 0.44, 0.47, 1)
+
+[node name="StairSets" type="Node2D" parent="." unique_id=1450980962]
+
+[node name="SmallStairs" type="StaticBody2D" parent="StairSets" unique_id=1134332967]
+z_index = -1
+position = Vector2(1040, 93)
+script = ExtResource("4_stair")
+height = 42.0
+left_steps = 3
+right_steps = 3
+step_depth = 32.0
+
+[node name="Rails" type="Node2D" parent="." unique_id=714873970]
+
+[node name="StarterRail" type="Node2D" parent="Rails" unique_id=501500192]
+z_index = -1
+position = Vector2(580, 93)
+script = ExtResource("3_rail")
+length = 260.0
+height = 38.0
+rail_color = Color(1, 0.85, 0.45, 1)
+
+[node name="StairHandrail" type="Node2D" parent="Rails" unique_id=1738984759]
+z_index = -1
+position = Vector2(1356, 51)
+script = ExtResource("3_rail")
+length = 96.0
+height = 40.0
+end_y_offset = 42.0
+right_base_y = 42.0
+
+[node name="LeftRail" type="Node2D" parent="Rails" unique_id=658987420]
+z_index = -1
+position = Vector2(-880, 93)
+script = ExtResource("3_rail")
+height = 40.0
+
+[node name="Obstacles" type="Node2D" parent="." unique_id=1061612638]
+
+[node name="LowCone" type="StaticBody2D" parent="Obstacles" unique_id=1849881865]
+z_index = -1
+position = Vector2(450, 93)
+script = ExtResource("5_obs")
+kind = 0
+width = 24.0
+height = 26.0
+
+[node name="LeftCurb" type="StaticBody2D" parent="Obstacles" unique_id=16834482]
+z_index = -1
+position = Vector2(-520, 93)
+script = ExtResource("5_obs")
+kind = 1
+width = 84.0
+height = 24.0
+
+[node name="ParkBench" type="StaticBody2D" parent="Obstacles" unique_id=250576530]
+z_index = -1
+position = Vector2(-1200, 93)
+script = ExtResource("5_obs")
+kind = 5
+width = 108.0
+height = 38.0

@@ -1,17 +1,17 @@
+@tool
 class_name TrashBin
 extends Node2D
 ## Drop burnt or unwanted food here to throw it away. Origin = bottom-centre.
 
-@export var size: Vector2 = Vector2(200, 220)
+@export var texture: Texture2D = preload("res://Assets/STALL/trashbin.png"):
+	set(value):
+		texture = value
+		queue_redraw()
+@export var size: Vector2 = Vector2(424, 132)
 
 
 func _ready() -> void:
-	var label := Label.new()
-	label.text = "TRASH"
-	label.add_theme_font_size_override("font_size", 36)
-	label.position = Vector2(-size.x * 0.5 + 40, -size.y * 0.6)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(label)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func contains_point(global_point: Vector2) -> bool:
@@ -20,9 +20,13 @@ func contains_point(global_point: Vector2) -> bool:
 
 
 func _draw() -> void:
-	var body := PackedVector2Array([
-		Vector2(-size.x * 0.5, -size.y), Vector2(size.x * 0.5, -size.y),
-		Vector2(size.x * 0.4, 0), Vector2(-size.x * 0.4, 0),
-	])
-	draw_colored_polygon(body, Color("5c6770"))
-	draw_rect(Rect2(-size.x * 0.5 - 10, -size.y - 18, size.x + 20, 18), Color("3d454c"))
+	if texture:
+		var tex_s: Vector2 = texture.get_size() * 4.0
+		draw_texture_rect(texture, Rect2(-tex_s.x * 0.5, -tex_s.y, tex_s.x, tex_s.y), false)
+	else:
+		var body := PackedVector2Array([
+			Vector2(-size.x * 0.5, -size.y), Vector2(size.x * 0.5, -size.y),
+			Vector2(size.x * 0.4, 0), Vector2(-size.x * 0.4, 0),
+		])
+		draw_colored_polygon(body, Color("5c6770"))
+		draw_rect(Rect2(-size.x * 0.5 - 10, -size.y - 18, size.x + 20, 18), Color("3d454c"))

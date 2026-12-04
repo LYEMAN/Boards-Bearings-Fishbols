@@ -4,16 +4,15 @@ extends CanvasLayer
 ## Built in code so it adapts to the FoodCatalog and to live orders.
 
 @export var kitchen: KitchenInput
-@export var tray: ServingTray
 @export var stove: Stove
+@export var plastic_cup: ServingContainer
+@export var paper_bag: ServingContainer
+@export var skewer_stand: ServingContainer
 
 var _money_label: Label
 var _toast: Label
 var _tickets_box: VBoxContainer
 var _ticket_bars: Dictionary = {}  # Order -> ProgressBar
-var _heat_buttons: Array[Button] = []
-var _temp_bar: ProgressBar
-var _temp_label: Label
 var _toast_tween: Tween
 
 
@@ -24,20 +23,33 @@ func _ready() -> void:
 	add_child(root)
 
 	_build_top_bar(root)
-	_build_ingredients(root)
 	_build_tickets(root)
-	_build_stove(root)
 
 	OrderManager.money_changed.connect(_on_money_changed)
 	OrderManager.order_accepted.connect(_on_order_accepted)
 	OrderManager.order_ready.connect(_on_order_ready)
 	OrderManager.order_delivered.connect(_on_order_delivered)
 	OrderManager.order_failed.connect(_on_order_failed)
-	if tray:
-		tray.contents_changed.connect(_rebuild_tickets)
-	if stove:
-		stove.level_changed.connect(_on_stove_level_changed)
+	if plastic_cup:
+		plastic_cup.contents_changed.connect(_rebuild_tickets)
+	if paper_bag:
+		paper_bag.contents_changed.connect(_rebuild_tickets)
+	if skewer_stand:
+		skewer_stand.contents_changed.connect(_rebuild_tickets)
+	if kitchen:
+		kitchen.action_feedback.connect(_on_action_feedback)
 	_rebuild_tickets()
+	_announce_new_foods.call_deferred()
+
+
+## "New on the menu!" message on the day a food unlocks.
+func _announce_new_foods() -> void:
+	var day: int = FoodCatalog.current_day()
+	var names: PackedStringArray = []
+	for food in FoodCatalog.newly_unlocked(day):
+		names.append(food.display_name)
+	if day > 1 and not names.is_empty():
+		show_toast("Day %d - New on the menu: %s!" % [day, ", ".join(names)], Color("ffd166"))
 
 
 func _process(_delta: float) -> void:
@@ -46,10 +58,6 @@ func _process(_delta: float) -> void:
 		var ratio: float = order.time_ratio()
 		bar.value = ratio
 		bar.modulate = Color.RED.lerp(Color.GREEN, ratio)
-	if stove:
-		_temp_bar.value = stove.get_temperature_ratio()
-		_temp_bar.modulate = Color(0.4, 0.6, 1.0).lerp(Color(1.0, 0.3, 0.1), stove.get_temperature_ratio())
-		_temp_label.text = "Oil: %s" % stove.get_temperature_label()
 
 
 # ---------------------------------------------------------------- building
@@ -58,7 +66,7 @@ func _panel(parent: Control) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.1, 0.08, 0.06, 0.85)
-	style.set_corner_radius_all(8)
+	style.set_corner_radius_all(0)
 	style.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel", style)
 	parent.add_child(panel)
@@ -84,7 +92,6 @@ func _build_top_bar(root: Control) -> void:
 	panel.add_child(hbox)
 	_money_label = _label("P %d" % OrderManager.money, 22, Color("ffd166"))
 	hbox.add_child(_money_label)
-	hbox.add_child(_label("LMB drag: move food / stir    RMB: flip    Drop on tray, then Bag it", 14, Color(1, 1, 1, 0.7)))
 
 	_toast = _label("", 20)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -94,31 +101,6 @@ func _build_top_bar(root: Control) -> void:
 	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
 	_toast.add_theme_constant_override("outline_size", 6)
 	root.add_child(_toast)
-
-
-func _build_ingredients(root: Control) -> void:
-	var panel := _panel(root)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-	panel.offset_left = 6
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var vbox := VBoxContainer.new()
-	panel.add_child(vbox)
-	vbox.add_child(_label("Ingredients", 16, Color("ffd166")))
-	vbox.add_child(_label("(drag into wok)", 12, Color(1, 1, 1, 0.6)))
-	for food in FoodCatalog.all():
-		var button := Button.new()
-		button.text = food.display_name
-		button.icon = food.texture
-		button.expand_icon = true
-		button.custom_minimum_size = Vector2(150, 40)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_constant_override("icon_max_width", 36)
-		for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
-			button.add_theme_color_override(state, food.raw_color)
-		button.tooltip_text = "P%d each" % food.price
-		button.focus_mode = Control.FOCUS_NONE
-		button.button_down.connect(func(): if kitchen: kitchen.start_drag_new(food))
-		vbox.add_child(button)
 
 
 func _build_tickets(root: Control) -> void:
@@ -134,38 +116,6 @@ func _build_tickets(root: Control) -> void:
 	_tickets_box = VBoxContainer.new()
 	_tickets_box.add_theme_constant_override("separation", 6)
 	vbox.add_child(_tickets_box)
-
-
-func _build_stove(root: Control) -> void:
-	var panel := _panel(root)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	panel.offset_bottom = -6
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 6)
-	panel.add_child(hbox)
-	hbox.add_child(_label("Stove:", 16, Color("ffd166")))
-	var group := ButtonGroup.new()
-	for i in Stove.LEVEL_NAMES.size():
-		var b := Button.new()
-		b.text = Stove.LEVEL_NAMES[i]
-		b.toggle_mode = true
-		b.button_group = group
-		b.focus_mode = Control.FOCUS_NONE
-		b.button_pressed = stove != null and stove.level == i
-		b.pressed.connect(func(): if stove: stove.set_level(i as Stove.Level))
-		hbox.add_child(b)
-		_heat_buttons.append(b)
-	_temp_label = _label("Oil: -", 14)
-	_temp_label.custom_minimum_size = Vector2(110, 0)
-	hbox.add_child(_temp_label)
-	_temp_bar = ProgressBar.new()
-	_temp_bar.max_value = 1.0
-	_temp_bar.show_percentage = false
-	_temp_bar.custom_minimum_size = Vector2(140, 18)
-	_temp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hbox.add_child(_temp_bar)
 
 
 # ---------------------------------------------------------------- tickets
@@ -186,11 +136,22 @@ func _rebuild_tickets() -> void:
 		_tickets_box.add_child(_make_ticket(order))
 
 
+func _containers() -> Array:
+	var list: Array = []
+	if plastic_cup:
+		list.append(plastic_cup)
+	if paper_bag:
+		list.append(paper_bag)
+	if skewer_stand:
+		list.append(skewer_stand)
+	return list
+
+
 func _make_ticket(order: Order) -> Control:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("fff3d6") if order.state == Order.State.ACCEPTED else Color("d6ffd9")
-	style.set_corner_radius_all(4)
+	style.set_corner_radius_all(0)
 	style.set_content_margin_all(6)
 	style.border_color = order.customer_color
 	style.border_width_left = 6
@@ -201,13 +162,24 @@ func _make_ticket(order: Order) -> Control:
 	panel.add_child(vbox)
 	vbox.add_child(_label("#%d  %s" % [order.id, order.customer_name], 14, Color.BLACK))
 
+	var containers := _containers()
 	if order.state == Order.State.ACCEPTED:
 		for id in order.items:
 			var food := FoodCatalog.get_food(id)
-			var have: int = tray.count(id) if tray else 0
+			var have: int = 0
+			var where := "packed"
+			if food.serve_in == FoodData.ServeContainer.PLASTIC_CUP and plastic_cup:
+				have = plastic_cup.count(id)
+				where = "in cup"
+			elif food.serve_in == FoodData.ServeContainer.PAPER_BAG and paper_bag:
+				have = paper_bag.count(id)
+				where = "in bag"
+			elif skewer_stand:
+				have = skewer_stand.count(id)
+				where = "on stick"
 			var need: int = order.items[id]
 			var color := Color("1b7a2a") if have >= need else Color("8a1c1c")
-			vbox.add_child(_label("  %s  %d / %d on tray" % [food.display_name, mini(have, need), need], 13, color))
+			vbox.add_child(_label("  %s  %d / %d %s" % [food.display_name, mini(have, need), need, where], 13, color))
 	else:
 		vbox.add_child(_label("  Bagged: %s" % order.describe(), 13, Color.BLACK))
 		vbox.add_child(_label("  Ready for delivery!", 13, Color("1b7a2a")))
@@ -223,8 +195,8 @@ func _make_ticket(order: Order) -> Control:
 		var bag := Button.new()
 		bag.text = "Bag it"
 		bag.focus_mode = Control.FOCUS_NONE
-		bag.disabled = not OrderManager.can_bag(order, tray)
-		bag.pressed.connect(func(): OrderManager.bag(order, tray))
+		bag.disabled = not OrderManager.can_bag(order, containers)
+		bag.pressed.connect(func(): OrderManager.bag(order, containers))
 		vbox.add_child(bag)
 	return panel
 
@@ -239,9 +211,9 @@ func _on_order_accepted(_order: Order) -> void:
 	_rebuild_tickets()
 
 
-func _on_stove_level_changed(new_level: Stove.Level) -> void:
-	if new_level >= 0 and new_level < _heat_buttons.size():
-		_heat_buttons[new_level].set_pressed_no_signal(true)
+func _on_action_feedback(message: String, ok: bool) -> void:
+	if not message.is_empty():
+		show_toast(message, Color("b8f5b0") if ok else Color("ffd166"))
 
 
 func _on_order_ready(order: Order) -> void:

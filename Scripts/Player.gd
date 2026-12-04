@@ -119,11 +119,11 @@ const COMBO_TIER_SFX := {
 
 # CAMERA & SPEED FX
 @export_group("Camera & Speed FX")
-## Zoomed-out camera scale when stationary / starting out.
+## Zoomed-out camera scale at full momentum (smaller value = wider view).
 @export var camera_min_zoom: float = 0.85
-## Zoomed-in camera scale at full momentum.
+## Zoomed-in camera scale when stationary / starting out (larger value = closer to player).
 @export var camera_max_zoom: float = 1.42
-## Horizontal speed at which the camera reaches `camera_max_zoom`.
+## Horizontal speed at which the camera reaches `camera_min_zoom`.
 @export var camera_zoom_full_speed: float = 480.0
 @export var camera_zoom_smoothing: float = 3.2
 ## Horizontal speed at which speed lines appear behind the skater.
@@ -140,6 +140,8 @@ const COMBO_TIER_SFX := {
 @export var rail_speed_boost: float = 120.0
 @export var max_grind_speed: float = 640.0
 @export var grind_friction: float = 4.0
+## Extra forward acceleration while grinding a rail (from Waxxed out Bottom Deck upgrade).
+@export var rail_acceleration: float = 0.0
 @export var grind_points_per_second: float = 30.0
 @export var grind_flick_cooldown_time: float = 0.25
 
@@ -196,6 +198,9 @@ var gesture := TrickGestureRecognizer.new()
 ## Each repeat of the same trick in one combo is worth this fraction of the previous one.
 @export_range(0.0, 1.0) var repeat_decay: float = 0.5
 @export var max_combo_multiplier: float = 4.0
+## Seconds of continuous ground movement before `continue_push` starts playing.
+## Bonus multiplier applied to trick points (from Sticker Bomb upgrade).
+@export var trick_point_multiplier: float = 1.0
 ## Seconds of riding/idling on the ground without doing a trick before the combo ends.
 @export var combo_idle_timeout: float = 3.0
 @export var bail_duration: float = 0.55
@@ -239,7 +244,7 @@ func _ready():
 		_board_bottom_offset = collision_shape.position.y + rect.size.y * 0.5
 	_setup_audio()
 	if camera:
-		camera.zoom = Vector2(camera_min_zoom, camera_min_zoom)
+		camera.zoom = Vector2(camera_max_zoom, camera_max_zoom)
 	visibility_changed.connect(_on_visibility_changed)
 	sprite.play("ride")
 	sprite.animation_finished.connect(_on_animation_finished)
@@ -676,7 +681,10 @@ func _process_grind(delta: float) -> void:
 	# SLIDE ALONG THE RAIL
 	var slope_angle: float = current_rail.get_slope_angle()
 	velocity.x += sin(slope_angle) * gravity * 0.65 * delta
-	velocity.x = move_toward(velocity.x, 0.0, grind_friction * delta)
+	if rail_acceleration > 0.0:
+		velocity.x += facing_direction * rail_acceleration * delta
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, grind_friction * delta)
 	velocity.x = clampf(velocity.x, -max_grind_speed, max_grind_speed)
 	if absf(velocity.x) > 10.0:
 		facing_direction = signf(velocity.x)
@@ -770,7 +778,7 @@ func _update_camera_and_fx(delta: float) -> void:
 		var t: float = clampf(speed / maxf(camera_zoom_full_speed, 1.0), 0.0, 1.0)
 		# Smooth ease-in-out momentum curve.
 		var curved_t: float = t * t * (3.0 - 2.0 * t)
-		var target_z: float = lerpf(camera_min_zoom, camera_max_zoom, curved_t)
+		var target_z: float = lerpf(camera_max_zoom, camera_min_zoom, curved_t)
 		var weight: float = 1.0 - exp(-camera_zoom_smoothing * delta)
 		var z: float = lerpf(camera.zoom.x, target_z, weight)
 		camera.zoom = Vector2(z, z)
@@ -870,7 +878,7 @@ func _stop_rail_sfx() -> void:
 
 func _add_trick(trick_name: String) -> void:
 	var uses: int = combo_tricks.count(trick_name)
-	var points: float = TRICK_POINTS.get(trick_name, 10) * pow(repeat_decay, uses)
+	var points: float = TRICK_POINTS.get(trick_name, 10) * pow(repeat_decay, uses) * trick_point_multiplier
 	combo_tricks.append(trick_name)
 	combo_raw_points += points
 	combo_active = true
@@ -995,7 +1003,7 @@ func reset_for_new_park(spawn_global_pos: Vector2) -> void:
 	global_position = spawn_global_pos
 	_showing_speed_lines = false
 	if camera:
-		camera.zoom = Vector2(camera_min_zoom, camera_min_zoom)
+		camera.zoom = Vector2(camera_max_zoom, camera_max_zoom)
 	gesture.clear_stroke(true)
 	_reset_combo()
 	trick_label.text = ""
