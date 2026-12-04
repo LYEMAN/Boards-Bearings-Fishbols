@@ -1,8 +1,11 @@
 [gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://dousro2rmras3"]
 
 [ext_resource type="Script" uid="uid://1aaddfuhte0j" path="res://Scripts/food_data.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://d4hie74het1vn" path="res://Assets/fishball.png" id="2_tex"]
-[ext_resource type="Texture2D" uid="uid://saflio3fes05" path="res://Assets/STALL/tempura_container.png" id="3_ctex"]
+[ext_resource type="Texture2D" uid="uid://bnwhnw5rfgxeb" path="res://Assets/FOOD/raw_tempura_1.png" id="2_rt1"]
+[ext_resource type="Texture2D" uid="uid://bo2xjbn1gi08q" path="res://Assets/FOOD/raw_tempura_2.png" id="3_rt2"]
+[ext_resource type="Texture2D" uid="uid://cn7pvfb2gtgta" path="res://Assets/FOOD/cooked_cut_tempura_1.png" id="4_ct1"]
+[ext_resource type="Texture2D" uid="uid://bc40gfcwr3a6g" path="res://Assets/FOOD/cooked_cut_tempura_2.png" id="5_ct2"]
+[ext_resource type="Texture2D" uid="uid://saflio3fes05" path="res://Assets/STALL/tempura_container.png" id="6_ctex"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,13 +13,18 @@ id = &"tempura"
 display_name = "Tempura"
 unlock_day = 2
 difficulty_value = 2
-container_texture = ExtResource("3_ctex")
+container_texture = ExtResource("6_ctex")
 container_style = 2
 container_color = Color(0.69, 0.718, 0.749, 1)
+texture = ExtResource("2_rt1")
+raw_textures = Array[Texture2D]([ExtResource("2_rt1"), ExtResource("3_rt2")])
+cooked_cut_textures = Array[Texture2D]([ExtResource("4_ct1"), ExtResource("5_ct2")])
 size = Vector2(88, 34)
-raw_color = Color(0.960784, 0.921569, 0.839216, 1)
-golden_color = Color(0.831373, 0.572549, 0.164706, 1)
-burnt_color = Color(0.180392, 0.105882, 0.0509804, 1)
+texture_visible_size = 57.0
+texture_offset = Vector2(0, 0)
+raw_color = Color(1, 1, 1, 1)
+golden_color = Color(0.95, 0.72, 0.25, 1)
+burnt_color = Color(0.12, 0.08, 0.05, 1)
 cook_time_golden = 7.0
 cook_time_burnt = 17.0
 top_side_rate = 0.3

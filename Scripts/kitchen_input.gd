@@ -1,7 +1,7 @@
 class_name KitchenInput
 extends Node2D
 ## Mouse controls for the cooking station.
-##   Tools (1 = Scooper, 2 = Scissors, 3 = Sticks):
+##   Tools (1 = Scooper, 2 = Scissors, 3 = Skewer):
 ##     Scooper:
 ##       Click ingredient container -> Fishball/Tempura drop into wok; others spawn on Prep Board
 ##       Drag board food to prep    -> applies prep (or ignores wrong prep) & teleports back to board
@@ -11,17 +11,19 @@ extends Node2D
 ##     Scissors:
 ##       Click raw Pinaypay on board  -> cut into a fan shape
 ##       Click cooked Tempura         -> cut into 3 pieces on the board
-##     Sticks:
-##       Click cooked Banana Cue (x2) or Kamote Cue (x3) -> skewer onto a stick
+##     Skewer:
+##       Click cooked Banana Cue (x2) or Kamote Cue (x3) -> skewer onto a skewer
 
 signal item_spawned(item: FriedItem)
 signal tool_changed(tool: Tool)
 signal action_feedback(message: String, ok: bool)
 
-enum Tool { SCOOPER, SCISSORS, STICKS }
-const TOOL_NAMES := ["Scooper", "Scissors", "Sticks"]
+enum Tool { SCOOPER, SCISSORS, SKEWER }
+const TOOL_NAMES := ["Scooper", "Scissors", "Skewer"]
 
 const FRIED_ITEM_SCENE: PackedScene = preload("res://Scenes/fried_item.tscn")
+const SCISSORS_CURSOR_TEX: Texture2D = preload("res://Assets/STALL/scissors.png")
+const SKEWER_CURSOR_TEX: Texture2D = preload("res://Assets/FOOD/skewer.png")
 
 @export var item_parent: Node2D
 @export var trash: TrashBin
@@ -35,12 +37,15 @@ const FRIED_ITEM_SCENE: PackedScene = preload("res://Scenes/fried_item.tscn")
 var active_tool: Tool = Tool.SCOOPER
 var held: FriedItem = null
 var hovered: FriedItem = null
-## Pieces currently skewered on the stick in hand (for Banana Cue x2 / Kamote Cue x3).
+## Pieces currently skewered on the skewer in hand (for Banana Cue x2 / Kamote Cue x3).
 var skewer_buffer: Array[FriedItem] = []
 var skewer_food: FoodData = null
 var _held_from_board: bool = false
 var _drag_start_pos: Vector2 = Vector2.ZERO
 var _font: Font
+var _cursor_layer: CanvasLayer
+var _cursor_sprite: Sprite2D
+var _hiding_os_cursor: bool = false
 
 
 func _ready() -> void:
@@ -48,19 +53,76 @@ func _ready() -> void:
 	z_index = 50  # draw hover info above everything in the world
 	if item_parent == null:
 		item_parent = get_parent()
+	if stirrer and not stirrer.item_stuck.is_connected(_on_stirrer_item_stuck):
+		stirrer.item_stuck.connect(_on_stirrer_item_stuck)
+	_cursor_layer = CanvasLayer.new()
+	_cursor_layer.layer = 100
+	add_child(_cursor_layer)
+	_cursor_sprite = Sprite2D.new()
+	_cursor_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cursor_sprite.visible = false
+	_cursor_layer.add_child(_cursor_sprite)
+	visibility_changed.connect(_update_tool_cursor)
+	_update_tool_cursor()
+
+
+func _exit_tree() -> void:
+	if _hiding_os_cursor:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_hiding_os_cursor = false
+
+
+func _on_stirrer_item_stuck(item: FriedItem) -> void:
+	if is_instance_valid(item) and item.is_on_board and prep_board:
+		prep_board.remove_item(item)
 
 
 func set_tool(new_tool: Tool) -> void:
 	if active_tool == new_tool:
+		_update_tool_cursor()
 		return
 	if held:
 		_release_held()
-	# Return any half-finished skewer pieces if switching away from Sticks.
-	if active_tool == Tool.STICKS and not skewer_buffer.is_empty():
+	if stirrer and stirrer.active:
+		stirrer.stop()
+	# Return any half-finished skewer pieces if switching away from Skewer.
+	if active_tool == Tool.SKEWER and not skewer_buffer.is_empty():
 		_cancel_skewer()
 	active_tool = new_tool
+	for ts in get_tree().get_nodes_in_group(&"tool_spot"):
+		if ts is ToolSpot:
+			ts.selected = ts.tool == active_tool
+	if skewer_stand:
+		skewer_stand.selected = active_tool == Tool.SKEWER
+	_update_tool_cursor()
 	tool_changed.emit(active_tool)
 	queue_redraw()
+
+
+func _update_tool_cursor() -> void:
+	if _cursor_sprite == null:
+		return
+	var show_tool_cursor: bool = is_visible_in_tree() and (active_tool == Tool.SCISSORS or active_tool == Tool.SKEWER)
+	if show_tool_cursor:
+		if active_tool == Tool.SCISSORS:
+			_cursor_sprite.texture = SCISSORS_CURSOR_TEX
+			_cursor_sprite.scale = Vector2(0.75, 0.75)
+			_cursor_sprite.rotation = 45.0
+			_cursor_sprite.offset = Vector2(7, 15)
+		else:
+			_cursor_sprite.texture = SKEWER_CURSOR_TEX
+			_cursor_sprite.scale = Vector2(1.5, 0.8)
+			_cursor_sprite.rotation = -0.35
+			_cursor_sprite.offset = Vector2(0, 44)
+		_cursor_sprite.position = get_viewport().get_mouse_position()
+		_cursor_sprite.visible = true
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		_hiding_os_cursor = true
+	else:
+		_cursor_sprite.visible = false
+		if _hiding_os_cursor:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			_hiding_os_cursor = false
 
 
 func spawn_food(food: FoodData, at: Vector2) -> FriedItem:
@@ -95,20 +157,8 @@ func spawn_from_container(food: FoodData) -> FriedItem:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_1:
-			set_tool(Tool.SCOOPER)
-			get_viewport().set_input_as_handled()
-			return
-		elif event.keycode == KEY_2:
-			set_tool(Tool.SCISSORS)
-			get_viewport().set_input_as_handled()
-			return
-		elif event.keycode == KEY_3:
-			set_tool(Tool.STICKS)
-			get_viewport().set_input_as_handled()
-			return
-
+	if not is_visible_in_tree():
+		return
 	if event is InputEventMouseButton and event.pressed:
 		var mouse: Vector2 = get_global_mouse_position()
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -118,7 +168,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 
-			# 1. Clickable tools hung on the table (Scooper / Scissors) or SkewerStand (Sticks)
+			# 1. Clickable tools hung on the table (Scooper / Scissors) or SkewerStand (Skewer)
 			var tool_spot := _tool_spot_at(mouse)
 			if tool_spot:
 				set_tool(tool_spot.tool)
@@ -129,8 +179,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var item := _item_at(mouse)
 			var serve_click := _serving_container_at(mouse)
 			if serve_click and serve_click.kind == ServingContainer.Kind.SKEWER and item == null:
-				set_tool(Tool.STICKS)
-				action_feedback.emit("Sticks selected! Click cooked Banana/Kamote Cue to skewer.", true)
+				set_tool(Tool.SKEWER)
+				action_feedback.emit("Skewer selected! Click cooked Banana/Kamote Cue to skewer.", true)
 				get_viewport().set_input_as_handled()
 				return
 
@@ -140,6 +190,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					if item and item.is_on_board:
 						if item.ready_to_cook:
 							_send_to_wok(item)
+						elif item.is_ready_to_serve() and item.food.skewer_count <= 0 and stirrer:
+							stirrer.start(mouse)
 						else:
 							_grab(item)
 					elif container:
@@ -154,15 +206,15 @@ func _unhandled_input(event: InputEvent) -> void:
 						_use_scissors(item)
 					else:
 						action_feedback.emit("Click raw Pinaypay or cooked Tempura with Scissors.", false)
-				Tool.STICKS:
+				Tool.SKEWER:
 					if item:
-						_use_sticks(item)
+						_use_skewer(item)
 					else:
-						action_feedback.emit("Click cooked Banana Cue or Kamote Cue with Sticks.", false)
+						action_feedback.emit("Click cooked Banana Cue or Kamote Cue with Skewer.", false)
 			get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			var item := _item_at(mouse)
-			if active_tool == Tool.STICKS and not skewer_buffer.is_empty():
+			if active_tool == Tool.SKEWER and not skewer_buffer.is_empty():
 				_cancel_skewer()
 				get_viewport().set_input_as_handled()
 			elif item:
@@ -196,9 +248,9 @@ func _use_scissors(item: FriedItem) -> void:
 	action_feedback.emit("%s doesn't need to be cut." % item.food.display_name, false)
 
 
-func _use_sticks(item: FriedItem) -> void:
+func _use_skewer(item: FriedItem) -> void:
 	if item.food.skewer_count <= 0:
-		action_feedback.emit("%s isn't served on a stick." % item.food.display_name, false)
+		action_feedback.emit("%s isn't served on a skewer." % item.food.display_name, false)
 		return
 	if item.is_skewered:
 		action_feedback.emit("Already skewered!", false)
@@ -207,7 +259,7 @@ func _use_sticks(item: FriedItem) -> void:
 		action_feedback.emit("Fry %s before skewering!" % item.food.display_name, false)
 		return
 	if skewer_food != null and skewer_food != item.food:
-		action_feedback.emit("Finish or right-click to cancel your %s stick first!" % skewer_food.display_name, false)
+		action_feedback.emit("Finish or right-click to cancel your %s skewer first!" % skewer_food.display_name, false)
 		return
 
 	if item.is_on_board and prep_board:
@@ -284,7 +336,32 @@ func _tool_spot_at(pos: Vector2) -> ToolSpot:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if not is_visible_in_tree():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_1 or event.keycode == KEY_KP_1:
+			set_tool(Tool.SCOOPER)
+			get_viewport().set_input_as_handled()
+			return
+		elif event.keycode == KEY_2 or event.keycode == KEY_KP_2:
+			set_tool(Tool.SCISSORS)
+			get_viewport().set_input_as_handled()
+			return
+		elif event.keycode == KEY_3 or event.keycode == KEY_KP_3:
+			set_tool(Tool.SKEWER)
+			get_viewport().set_input_as_handled()
+			return
+	if event is InputEventMouseMotion:
+		if _cursor_sprite and _cursor_sprite.visible:
+			_cursor_sprite.position = get_viewport().get_mouse_position()
+		var mouse: Vector2 = get_global_mouse_position()
+		if held and is_instance_valid(held):
+			held.hold_target = mouse
+			if held.collision_layer == 0:
+				held.global_position = mouse
+		if stirrer and stirrer.active:
+			stirrer.target = mouse
+	elif event is InputEventMouseButton and event.pressed == false and event.button_index == MOUSE_BUTTON_LEFT:
 		if held:
 			_release_held()
 		elif stirrer and stirrer.active:
@@ -320,6 +397,7 @@ func _physics_process(_delta: float) -> void:
 	var hover_serve: ServingContainer = _serving_container_at(mouse) if active_item else null
 	for sc in get_tree().get_nodes_in_group(&"serving_container"):
 		sc.hovered = sc == hover_serve
+		sc.selected = sc.kind == ServingContainer.Kind.SKEWER and active_tool == Tool.SKEWER
 
 	var hover_tool: ToolSpot = _tool_spot_at(mouse) if not active_item else null
 	for ts in get_tree().get_nodes_in_group(&"tool_spot"):
@@ -345,6 +423,7 @@ func _grab(item: FriedItem) -> void:
 	if item.is_on_board and prep_board:
 		prep_board.remove_item(item)
 	held = item
+	item.hold_target = _drag_start_pos
 	item.hold(not _held_from_board)
 
 
@@ -463,12 +542,12 @@ func _item_at(pos: Vector2) -> FriedItem:
 
 
 func _draw() -> void:
-	# Show active skewer count near cursor when holding Sticks.
-	if active_tool == Tool.STICKS and skewer_food != null and not skewer_buffer.is_empty():
+	# Show active skewer count near cursor when holding Skewer.
+	if active_tool == Tool.SKEWER and skewer_food != null and not skewer_buffer.is_empty():
 		var m: Vector2 = get_local_mouse_position()
-		var s_txt := "Stick: %d / %d %s" % [skewer_buffer.size(), skewer_food.skewer_count, skewer_food.display_name]
-		draw_string_outline(_font, m + Vector2(-120, -40), s_txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 26, 6, Color.BLACK)
-		draw_string(_font, m + Vector2(-120, -40), s_txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 26, Color("ffd166"))
+		var s_txt := "Skewer: %d / %d %s" % [skewer_buffer.size(), skewer_food.skewer_count, skewer_food.display_name]
+		draw_string_outline(_font, m + Vector2(-120, -40), s_txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 52, 6, Color.BLACK)
+		draw_string(_font, m + Vector2(-120, -40), s_txt, HORIZONTAL_ALIGNMENT_CENTER, 240, 52, Color("ffd166"))
 
 	if hovered == null or not is_instance_valid(hovered):
 		return
@@ -490,6 +569,6 @@ func _draw() -> void:
 		draw_rect(Rect2(r.position, Vector2(r.size.x * fill, 16)), item.get_side_color(side))
 	var text := "%s - %s" % [item.food.display_name, item.get_doneness_label()]
 	var text_pos: Vector2 = top + Vector2(-bar_w * 1.5, -14)
-	draw_string_outline(_font, text_pos, text, HORIZONTAL_ALIGNMENT_CENTER, bar_w * 3, 30, 8, Color.BLACK)
-	draw_string(_font, text_pos, text, HORIZONTAL_ALIGNMENT_CENTER, bar_w * 3, 30)
+	draw_string_outline(_font, text_pos, text, HORIZONTAL_ALIGNMENT_CENTER, bar_w * 3, 60, 8, Color.BLACK)
+	draw_string(_font, text_pos, text, HORIZONTAL_ALIGNMENT_CENTER, bar_w * 3, 60)
 	draw_arc(item_pos, item.food.size.x * 0.5 + 10, 0, TAU, 32, Color(1, 1, 1, 0.7), 3)

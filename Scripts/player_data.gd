@@ -20,7 +20,7 @@ const STAT_DEFS := {
 		"name": "Deck Pop",
 		"description": "You can pop your deck better! You have a higher jump height.",
 		"category": "skating",
-		"icon": "",
+		"icon": "res://Assets/upgrade_icons/deck_pop.png",
 		"base_cost": 25,
 		"cost_step": 20,
 		"max_level": 5,
@@ -29,7 +29,7 @@ const STAT_DEFS := {
 		"name": "Burner Power",
 		"description": "Your stove has upgrades that are definitely not dangerous! Your oil heats up faster and cooking speed is increased.",
 		"category": "cooking",
-		"icon": "",
+		"icon": "res://Assets/upgrade_icons/burner_power.png",
 		"base_cost": 30,
 		"cost_step": 25,
 		"max_level": 5,
@@ -38,7 +38,7 @@ const STAT_DEFS := {
 		"name": "Stall Appeal",
 		"description": "Your stall is mesmerizing! Customers wait longer before losing patience.",
 		"category": "cooking",
-		"icon": "",
+		"icon": "res://Assets/upgrade_icons/stall_appeal.png",
 		"base_cost": 30,
 		"cost_step": 25,
 		"max_level": 5,
@@ -47,7 +47,7 @@ const STAT_DEFS := {
 		"name": "Bigger Scooper",
 		"description": "Your scooper is larger and can grab more food! Only cooked foods will be taken.",
 		"category": "cooking",
-		"icon": "",
+		"icon": "res://Assets/upgrade_icons/bigger_scooper.png",
 		"base_cost": 35,
 		"cost_step": 25,
 		"max_level": 5,
@@ -56,7 +56,7 @@ const STAT_DEFS := {
 		"name": "Sticker Bomb",
 		"description": "Your board is full of stickers and looks sick as hell! You get bonus points when doing tricks.",
 		"category": "skating",
-		"icon": "",
+		"icon": "res://Assets/upgrade_icons/sticker_bomb.png",
 		"base_cost": 30,
 		"cost_step": 25,
 		"max_level": 5,
@@ -65,7 +65,7 @@ const STAT_DEFS := {
 		"name": "Super Sneakers",
 		"description": "You've got explosive J's! Accelerate faster toward your max speed.",
 		"category": "skating",
-		"icon": "",
+		"icon": "res://Assets/upgrade_icons/super_sneakers.png",
 		"base_cost": 25,
 		"cost_step": 20,
 		"max_level": 5,
@@ -74,7 +74,7 @@ const STAT_DEFS := {
 		"name": "Waxxed out Bottom Deck",
 		"description": "Your board accelerates while sliding on railings.",
 		"category": "skating",
-		"icon": "",
+		"icon": "res://Assets/upgrade_icons/waxxed_out_bottom_deck.png",
 		"base_cost": 35,
 		"cost_step": 25,
 		"max_level": 5,
@@ -83,7 +83,7 @@ const STAT_DEFS := {
 		"name": "Higher Quality Oil",
 		"description": "You've got dat fancy oil! Your food will take longer to burn after being cooked.",
 		"category": "cooking",
-		"icon": "",
+		"icon": "res://Assets/upgrade_icons/higher_quality_oil.png",
 		"base_cost": 35,
 		"cost_step": 25,
 		"max_level": 5,
@@ -115,6 +115,12 @@ func _init_default_stats() -> void:
 
 func get_stat_level(stat_id: String) -> int:
 	return int(stats.get(stat_id, 0))
+
+
+func set_stat_level(stat_id: String, level: int) -> void:
+	if stat_id not in STAT_DEFS:
+		return
+	stats[stat_id] = clampi(level, 0, get_max_level(stat_id))
 
 
 func get_max_level(stat_id: String) -> int:

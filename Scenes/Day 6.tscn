@@ -36,8 +36,8 @@ text = "Skating"
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
-text = "Day 6 | 02:00"
+theme_override_font_sizes/font_size = 36
+text = "Day 6 | 03:00"
 vertical_alignment = 1
 
 [node name="ResetParkButton" type="Button" parent="SceneSwitcher/HBoxContainer" unique_id=824271621]
@@ -46,7 +46,7 @@ focus_mode = 0
 text = "New Day (Reset Skatepark)"
 
 [node name="DayTimer" type="Timer" parent="." unique_id=1664781448]
-wait_time = 120.0
+wait_time = 180.0
 one_shot = true
 autostart = true
 

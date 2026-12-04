@@ -11,7 +11,7 @@ enum Mode { ENTERING, WAITING, LEAVING }
 
 @export var walk_speed: float = 420.0
 @export var body_height: float = 300.0
-@export var font_size: int = 30
+@export var font_size: int = 60
 
 var order: Order
 var mode: Mode = Mode.ENTERING
@@ -123,11 +123,12 @@ func _build_bubble() -> void:
 		var food := FoodCatalog.get_food(id)
 		var row := HBoxContainer.new()
 		var icon := TextureRect.new()
-		icon.texture = food.texture
+		icon.texture = food.get_icon_texture()
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.custom_minimum_size = Vector2(48, 48)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.modulate = food.golden_color.lightened(0.2)
+		icon.modulate = Color.WHITE if food.has_dedicated_cooked_icon() else food.golden_color.lightened(0.2)
 		row.add_child(icon)
 		row.add_child(_make_label("%d x %s" % [order.items[id], food.display_name], Color.BLACK))
 		vbox.add_child(row)

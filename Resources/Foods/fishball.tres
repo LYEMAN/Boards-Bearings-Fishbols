@@ -1,16 +1,23 @@
 [gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://cv4m3kajvqkvu"]
 
 [ext_resource type="Script" uid="uid://1aaddfuhte0j" path="res://Scripts/food_data.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://d4hie74het1vn" path="res://Assets/fishball.png" id="2_tex"]
-[ext_resource type="Texture2D" uid="uid://endt3e8v4o1c" path="res://Assets/STALL/fishball_container.png" id="3_ctex"]
+[ext_resource type="Texture2D" uid="uid://owg7rakyharp" path="res://Assets/FOOD/fishball_1.png" id="2_fb1"]
+[ext_resource type="Texture2D" uid="uid://jy5e6d2wxero" path="res://Assets/FOOD/fishball_2.png" id="3_fb2"]
+[ext_resource type="Texture2D" uid="uid://b5hwi61yfuwcm" path="res://Assets/FOOD/fishball_3.png" id="4_fb3"]
+[ext_resource type="Texture2D" uid="uid://dirjmdxiihhas" path="res://Assets/FOOD/fishball_4.png" id="5_fb4"]
+[ext_resource type="Texture2D" uid="uid://endt3e8v4o1c" path="res://Assets/STALL/fishball_container.png" id="6_ctex"]
 
 [resource]
 script = ExtResource("1_script")
-container_texture = ExtResource("3_ctex")
+container_texture = ExtResource("6_ctex")
 container_color = Color(0.227, 0.482, 0.835, 1)
-raw_color = Color(0.94902, 0.937255, 0.901961, 1)
-golden_color = Color(0.85098, 0.588235, 0.168627, 1)
-burnt_color = Color(0.168627, 0.101961, 0.054902, 1)
+texture = ExtResource("2_fb1")
+raw_textures = Array[Texture2D]([ExtResource("2_fb1"), ExtResource("3_fb2"), ExtResource("4_fb3"), ExtResource("5_fb4")])
+texture_visible_size = 23.0
+texture_offset = Vector2(0, 0)
+raw_color = Color(1, 1, 1, 1)
+golden_color = Color(0.95, 0.72, 0.25, 1)
+burnt_color = Color(0.12, 0.08, 0.05, 1)
 order_min = 1
 order_step = 1
 order_weight = 1.5

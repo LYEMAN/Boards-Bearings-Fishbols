@@ -38,6 +38,11 @@ project/assembly_name="Boards- Bearings & Fishbols"
 
 enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg")
 
+[gui]
+
+theme/custom="res://Scenes/menu.tres"
+theme/custom_font="res://Fonts/Silver.ttf"
+
 [input]
 
 move_right={

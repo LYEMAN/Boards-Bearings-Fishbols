@@ -30,7 +30,7 @@ func _ready() -> void:
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_label.position = Vector2(0.0, 2.0)
 	_title_label.size = Vector2(psize.x, 22.0)
-	_title_label.add_theme_font_size_override("font_size", 14)
+	_title_label.add_theme_font_size_override("font_size", 28)
 	_title_label.add_theme_color_override("font_color", Color(0.82, 0.92, 1.0, 0.95))
 	_title_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_title_label.add_theme_constant_override("outline_size", 5)

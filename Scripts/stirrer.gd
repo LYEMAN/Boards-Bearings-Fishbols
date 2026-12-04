@@ -15,7 +15,11 @@ const SCOOPER_TEX: Texture2D = preload("res://Assets/STALL/scooper.png")
 @export var max_capacity: int = 1
 
 var active: bool = false
-var target: Vector2 = Vector2.ZERO
+var target: Vector2 = Vector2.ZERO:
+	set(value):
+		target = value
+		if active:
+			_sync_positions()
 var stuck_items: Array[FriedItem] = []
 var _shape: CollisionShape2D
 
@@ -81,19 +85,29 @@ func _prune_invalid() -> void:
 			stuck_items.remove_at(i)
 
 
-func _physics_process(_delta: float) -> void:
-	if not active:
-		return
+func _process(_delta: float) -> void:
+	if active:
+		_sync_positions()
+
+
+func _sync_positions() -> void:
 	global_position = target
 	_prune_invalid()
-
-	# Position carried pieces in a small cluster on the skimmer basket.
 	for i in stuck_items.size():
 		var offset := Vector2.ZERO
 		if i > 0:
 			var angle: float = TAU * float(i - 1) / float(maxi(stuck_items.size() - 1, 1))
 			offset = Vector2(cos(angle), sin(angle)) * minf(radius * 0.55, 22.0)
-		stuck_items[i].hold_target = global_position + offset
+		var pos := global_position + offset
+		stuck_items[i].hold_target = pos
+		if stuck_items[i].collision_layer == 0:
+			stuck_items[i].global_position = pos
+
+
+func _physics_process(_delta: float) -> void:
+	if not active:
+		return
+	_sync_positions()
 
 	if stuck_items.size() < max_capacity:
 		for candidate in _find_items_to_stick(max_capacity - stuck_items.size()):
@@ -122,7 +136,11 @@ func _find_items_to_stick(limit: int) -> Array[FriedItem]:
 	var hits: Array[FriedItem] = []
 	for hit in get_world_2d().direct_space_state.intersect_shape(query, 16):
 		var body = hit.collider
-		if body is FriedItem and not body.is_queued_for_deletion() and not body.is_plated and not body.is_on_board and not body.is_held and body.doneness != FriedItem.Doneness.RAW and body not in stuck_items:
+		if not (body is FriedItem) or body.is_queued_for_deletion() or body.is_held or body in stuck_items:
+			continue
+		var can_scoop_wok: bool = not body.is_plated and not body.is_on_board and body.doneness != FriedItem.Doneness.RAW
+		var can_scoop_board: bool = body.is_on_board and body.is_ready_to_serve() and body.food.skewer_count <= 0
+		if can_scoop_wok or can_scoop_board:
 			hits.append(body)
 	hits.sort_custom(func(a: FriedItem, b: FriedItem): return a.global_position.distance_squared_to(global_position) < b.global_position.distance_squared_to(global_position))
 	if hits.size() > limit:
