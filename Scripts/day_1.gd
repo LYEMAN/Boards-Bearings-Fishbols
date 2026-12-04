@@ -41,16 +41,29 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") and (cooking.visible or skating.visible):
 		get_viewport().set_input_as_handled()
 		_set_paused(true)
+		return
 
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
 		show_scene(skating if cooking.visible else cooking)
 		get_viewport().set_input_as_handled()
 
+
 func _set_paused(paused: bool) -> void:
 	pause_layer.visible = paused
 	get_tree().paused = paused
-	if paused and pause_menu.has_method("play_slide_in"):
-		pause_menu.play_slide_in()
+	if paused:
+		if skater and "stick_input_enabled" in skater:
+			skater.stick_input_enabled = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if pause_menu.has_method("play_slide_in"):
+			pause_menu.play_slide_in()
+	else:
+		if skating.visible:
+			if skater and "stick_input_enabled" in skater:
+				skater.stick_input_enabled = true
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func show_scene(scene: Node2D) -> void:
@@ -110,6 +123,7 @@ func _update_day_button_text() -> void:
 
 func _on_day_timer_timeout() -> void:
 	_set_paused(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	PlayerData.sync_from_order_manager()
 	OrderManager.clear_orders()
 	OrderManager.paused = true

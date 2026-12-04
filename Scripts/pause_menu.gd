@@ -90,6 +90,7 @@ func _on_return_pressed() -> void:
 	_kill_tweens()
 	settings_menu.visible = false
 	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	OrderManager.clear_orders()
 	OrderManager.paused = true
 	get_tree().change_scene_to_file("res://Scenes/Main Menu.tscn")
