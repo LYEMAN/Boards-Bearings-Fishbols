@@ -96,7 +96,7 @@ var stats: Dictionary = {}
 
 var _syncing_money: bool = false
 
-const DAY_0_SCENE := "res://Scenes/intro.tscn"
+const DAY_0_SCENE := "res://Scenes/intros/day1_intro.tscn"
 const DAY_1_SCENE := "res://Scenes/Day 1.tscn"
 
 
@@ -302,5 +302,19 @@ func get_day_scene_path(target_day: int = -1) -> String:
 	return "res://Scenes/Day %d.tscn" % clampi(d, 1, 9)
 
 
+func get_day_intro_scene_path(target_day: int = -1) -> String:
+	var d: int = day if target_day < 0 else target_day
+	return "res://Scenes/intros/day%d_intro.tscn" % clampi(d, 1, 9)
+
+
+func get_day_outro_scene_path(target_day: int = -1) -> String:
+	var d: int = day if target_day < 0 else target_day
+	return "res://Scenes/outros/day%d_outro.tscn" % clampi(d, 1, 9)
+
+
 func switch_day_scene() -> void:
-	get_tree().change_scene_to_file(get_day_scene_path())
+	var intro_path: String = get_day_intro_scene_path()
+	if ResourceLoader.exists(intro_path):
+		get_tree().change_scene_to_file(intro_path)
+	else:
+		get_tree().change_scene_to_file(get_day_scene_path())

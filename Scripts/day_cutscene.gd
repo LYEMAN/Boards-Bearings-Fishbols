@@ -1,0 +1,55 @@
+extends Node2D
+## Reusable cutscene controller for day intro and outro scenes (`day<N>_intro.tscn` / `day<N>_outro.tscn`).
+##
+## If a `Backgrounds` child node exists, it is registered with BackgroundManager.
+## If `dialogue_path` is assigned (or a matching `res://Resources/dialogue/day<N>_(intro|outro).dialogue`
+## file exists), it plays that dialogue and transitions to `next_scene_path` when finished.
+## Otherwise, it transitions directly to `next_scene_path`.
+
+@export_range(1, 9) var day_number: int = 1
+@export var is_outro: bool = false
+@export_file("*.dialogue") var dialogue_path: String = ""
+@export_file("*.tscn") var next_scene_path: String = ""
+
+
+func _ready() -> void:
+	var backgrounds := get_node_or_null("Backgrounds")
+	if backgrounds != null:
+		BackgroundManager.register(backgrounds)
+
+	var resolved_dialogue := _resolve_dialogue_path()
+	if not resolved_dialogue.is_empty():
+		var dialogue_res := load(resolved_dialogue)
+		if dialogue_res != null:
+			DialogueManager.show_dialogue_balloon(dialogue_res)
+			while true:
+				var ended_res: Resource = await DialogueManager.dialogue_ended
+				if ended_res == dialogue_res:
+					break
+
+	_go_to_next_scene.call_deferred()
+
+
+func _resolve_dialogue_path() -> String:
+	if not dialogue_path.is_empty() and ResourceLoader.exists(dialogue_path):
+		return dialogue_path
+	var suffix := "outro" if is_outro else "intro"
+	var auto_path := "res://Resources/dialogue/day%d_%s.dialogue" % [day_number, suffix]
+	if ResourceLoader.exists(auto_path):
+		return auto_path
+	return ""
+
+
+func _go_to_next_scene() -> void:
+	var target := next_scene_path
+	if target.is_empty():
+		if is_outro:
+			if day_number < 9:
+				target = PlayerData.get_day_intro_scene_path(day_number + 1)
+			else:
+				target = "res://Scenes/Main Menu.tscn"
+		else:
+			target = PlayerData.get_day_scene_path(day_number)
+
+	if not target.is_empty() and ResourceLoader.exists(target):
+		get_tree().change_scene_to_file(target)

@@ -1,0 +1,10 @@
+﻿[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/day_cutscene.gd" id="1_cutscene"]
+
+[node name="Day5Intro" type="Node2D"]
+script = ExtResource("1_cutscene")
+day_number = 5
+next_scene_path = "res://Scenes/Day 5.tscn"
+
+[node name="Backgrounds" type="Node2D" parent="."]

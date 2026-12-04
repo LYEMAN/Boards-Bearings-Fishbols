@@ -138,10 +138,8 @@ func apply_dialogue_line() -> void:
 
 	character_label.visible = not dialogue_line.character.is_empty()
 	character_label.text = tr(dialogue_line.character, "dialogue") 
-	var portrait_path: String = "res://Assets/portraits/%s_neutral.png" % dialogue_line.character
-	if not ResourceLoader.exists(portrait_path):
-		portrait_path = "res://Assets/portraits/%s_neutral.png" % dialogue_line.character.to_lower()
-	if ResourceLoader.exists(portrait_path):
+	var portrait_path: String = _resolve_portrait_path(dialogue_line)
+	if not portrait_path.is_empty():
 		portrait.texture = load(portrait_path)
 		portrait.show()
 		text_container.offset_left = _portrait_left_offset
@@ -183,6 +181,39 @@ func apply_dialogue_line() -> void:
 		is_waiting_for_input = true
 		balloon.focus_mode = Control.FOCUS_ALL
 		balloon.grab_focus()
+
+
+## Resolve portrait texture path using "%s_%s.png" (character, emotion), defaulting to "neutral".
+func _resolve_portrait_path(line: DialogueLine) -> String:
+	if line.character.is_empty():
+		return ""
+
+	var emotion: String = "neutral"
+	if line.has_tag("emotion"):
+		emotion = line.get_tag_value("emotion").strip_edges()
+	elif line.has_tag("mood"):
+		emotion = line.get_tag_value("mood").strip_edges()
+	else:
+		for tag in line.tags:
+			if not tag.contains("=") and tag != "voice":
+				emotion = tag.strip_edges()
+				break
+
+	if emotion.is_empty():
+		emotion = "neutral"
+
+	var candidates: Array[String] = [
+		"res://Assets/portraits/%s_%s.png" % [line.character, emotion],
+		"res://Assets/portraits/%s_%s.png" % [line.character.to_lower(), emotion.to_lower()],
+	]
+	if emotion.to_lower() != "neutral":
+		candidates.append("res://Assets/portraits/%s_neutral.png" % line.character)
+		candidates.append("res://Assets/portraits/%s_neutral.png" % line.character.to_lower())
+
+	for path in candidates:
+		if ResourceLoader.exists(path):
+			return path
+	return ""
 
 
 ## Go to the next line

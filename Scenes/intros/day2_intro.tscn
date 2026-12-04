@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cansoyq1138nq"]
+
+[ext_resource type="Script" uid="uid://biev0ypkxmif5" path="res://Scripts/day_2_intro.gd" id="1_wa0hu"]
+
+[node name="Day2Intro" type="Node2D" unique_id=999083014]
+script = ExtResource("1_wa0hu")
+
+[node name="Backgrounds" type="Node2D" parent="." unique_id=158464736]
+
+[node name="bg_1" type="TextureRect" parent="Backgrounds" unique_id=471509072]
+offset_right = 40.0
+offset_bottom = 40.0

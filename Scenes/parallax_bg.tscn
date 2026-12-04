@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://berk8fgbf5llc" path="res://Assets/bg sprites/tree.png" id="9_ekjqf"]
 
 [node name="Parallax" type="Node2D" unique_id=1848351106]
+top_level = true
 
 [node name="SkyParallax" type="Parallax2D" parent="." unique_id=1822777727]
 z_index = -20

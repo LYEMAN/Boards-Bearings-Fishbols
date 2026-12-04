@@ -202,5 +202,10 @@ func _on_buy_pressed(stat_id: String) -> void:
 
 
 func _on_next_day_button_pressed() -> void:
+	var completed_day: int = maxi(PlayerData.day, 1)
 	PlayerData.advance_day()
-	get_tree().change_scene_to_file(PlayerData.get_day_scene_path())
+	var outro_path: String = PlayerData.get_day_outro_scene_path(completed_day)
+	if ResourceLoader.exists(outro_path):
+		get_tree().change_scene_to_file(outro_path)
+	else:
+		get_tree().change_scene_to_file(PlayerData.get_day_scene_path())

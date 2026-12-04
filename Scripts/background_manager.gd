@@ -2,7 +2,7 @@ extends Node
 ## Global background switcher for dialogue cutscenes.
 ##
 ## Usage:
-##   1. Put your scene's background TextureRects (or Sprite2Ds) under a parent node (e.g. `Backgrounds`).
+##   1. Put your scene's background TextureRects, ColorRects, or Sprite2Ds under a parent node (e.g. `Backgrounds`).
 ##   2. In the scene's `_ready()`, call: `BackgroundManager.register($Backgrounds)`
 ##   3. In any `.dialogue` file, switch backgrounds with:
 ##        do BackgroundManager.show_bg("bg_name")
@@ -16,7 +16,7 @@ var _active_tween: Tween = null
 
 
 ## Registers a parent node whose CanvasItem children act as switchable backgrounds.
-func register(container: Node, hide_children: bool = true) -> void:
+func register(container: Node, hide_children: bool = true, fit_viewport: bool = true) -> void:
 	_kill_tween()
 	_container = container
 	_current_bg = null
@@ -27,10 +27,18 @@ func register(container: Node, hide_children: bool = true) -> void:
 	if not _container.tree_exiting.is_connected(_on_container_exiting):
 		_container.tree_exiting.connect(_on_container_exiting.bind(_container), CONNECT_ONE_SHOT)
 
+	var vp_size: Vector2 = get_viewport().get_visible_rect().size
 	for child in _container.get_children():
 		if child is TextureRect:
 			child.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			child.stretch_mode = TextureRect.STRETCH_SCALE
+			if fit_viewport:
+				child.position = Vector2.ZERO
+				child.size = vp_size
+		elif child is ColorRect:
+			if fit_viewport:
+				child.position = Vector2.ZERO
+				child.size = vp_size
 		if hide_children and child is CanvasItem:
 			child.visible = false
 			child.modulate.a = 0.0

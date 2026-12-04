@@ -249,6 +249,8 @@ func _use_scissors(item: FriedItem) -> void:
 
 
 func _use_skewer(item: FriedItem) -> void:
+	if not item.visible or item in skewer_buffer:
+		return
 	if item.food.skewer_count <= 0:
 		action_feedback.emit("%s isn't served on a skewer." % item.food.display_name, false)
 		return
@@ -265,6 +267,9 @@ func _use_skewer(item: FriedItem) -> void:
 	if item.is_on_board and prep_board:
 		prep_board.remove_item(item)
 	item.set_plated(true)
+	item.collision.set_deferred("disabled", true)
+	item.collision_layer = 0
+	item.collision_mask = 0
 	item.visible = false
 	skewer_food = item.food
 	skewer_buffer.append(item)
@@ -297,6 +302,9 @@ func _use_skewer(item: FriedItem) -> void:
 func _cancel_skewer() -> void:
 	for p in skewer_buffer:
 		if is_instance_valid(p):
+			p.collision.set_deferred("disabled", false)
+			p.collision_layer = 2
+			p.collision_mask = 1 | 2 | 4
 			p.visible = true
 			if prep_board:
 				prep_board.place_item(p)
@@ -435,6 +443,7 @@ func _release_held() -> void:
 	if not is_instance_valid(item):
 		return
 
+	item.release()
 	var mouse: Vector2 = get_global_mouse_position()
 	var was_click: bool = from_board and mouse.distance_to(_drag_start_pos) < 10.0
 
@@ -471,7 +480,6 @@ func _release_held() -> void:
 			prep_board.place_item(item)
 		return
 
-	item.release()
 	if trash and trash.contains_point(mouse):
 		item.queue_free()
 		return
@@ -533,7 +541,7 @@ func _item_at(pos: Vector2) -> FriedItem:
 	var best_dist: float = INF
 	for hit in get_world_2d().direct_space_state.intersect_shape(query, 16):
 		var body = hit.collider
-		if body is FriedItem and not body.is_queued_for_deletion():
+		if body is FriedItem and body.visible and not body.is_queued_for_deletion() and body not in skewer_buffer:
 			var d: float = body.global_position.distance_squared_to(pos)
 			if d < best_dist:
 				best_dist = d

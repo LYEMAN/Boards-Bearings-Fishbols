@@ -11,6 +11,8 @@ Lola Vicky: Jusko, what am I saying… I am so proud of you ga, congratulations 
 
 do BackgroundManager.show_bg("bg_3", 0.4)
 
+You: Let's get started Jay. 
+
 do BackgroundManager.show_bg("bg_2", 0.4)
 AJ: As you unlock the shutters of the stall, you hear light steps approaching behind you. You turn around and are met face-to-face with a girl. She has long, black hair. You meet her eyes, almond-shaped and tinted purple with contacts. She seems to be the same age as you, maybe a little older. 
 

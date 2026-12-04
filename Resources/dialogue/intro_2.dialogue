@@ -1,0 +1,15 @@
+~ start 
+do BackgroundManager.show_bg("bg_1", 0.4)
+Emi: Not bad AJ, not bad at all. 
+
+AJ: Thanks Emi. I’m glad that someone was here to show me the ropes. And honestly, without someone to talk to, I would have been totally “board”.
+
+Emi: ...? [#emotion=eyebrow]
+
+Emi: God, the two of you really are cousins. [#emotion=eyebrow] 
+do BackgroundManager.show_bg("bg_2", 0.4)
+You: Your stomach clenches tightly, and a faint memory of you and Jay resurfaces from the depths of your mind, unleashing the world’s corniest jokes upon the population of the playground. 
+
+You: It felt like just yesterday, but also, a lifetime ago. The stall feels slightly colder, and empty. 
+
+=> END
