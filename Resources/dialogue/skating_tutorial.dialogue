@@ -24,3 +24,7 @@ AJ: Are these… fishballs?
 Emi: There’s a guy a little bit of a ways from here, he needs those fishballs ASAP. He’ll pay a bit if he sees a good line. I don’t know if Jay initiated you but that's how all of this works.
 AJ: What?
 => END
+
+~ after_delivery
+Emi: That was pretty good. You’ll need to learn to prep the food yourself though for the next deliveries. I’ll give you a quick run-down.
+=> END

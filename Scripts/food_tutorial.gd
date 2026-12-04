@@ -78,8 +78,8 @@ func _build_steps_for_day(day: int) -> Array[Dictionary]:
 				{ "id": &"spawn_tempura", "title": "New food unlocked! Tempura has been added to your shelf!", "body": "Click the Tempura container on the shelf to drop one into the wok.", "target": "container:tempura" },
 				{ "id": &"cook_flip", "title": "Step 2: Fry & Flip Tempura", "body": "Wait for the bottom side to brown, then right-click the Tempura to flip it so both sides cook evenly.", "target": "item" },
 				{ "id": &"to_board", "title": "Step 3: Move to Prep Board", "body": "Left-drag in the wok with the Scooper to pick up the cooked Tempura, then drop it onto the Prep Board.", "target": "board" },
-				{ "id": &"cut_tempura", "title": "Step 4: Cut Tempura", "body": "Select Scissors (press 2 or click 2:Scissors below) and click the cooked Tempura on the Prep Board to cut it into 3 pieces.", "target": "board" },
-				{ "id": &"pack_cup", "title": "Step 5: Pack into Plastic Cup", "body": "Switch back to Scooper (press 1) and drag all 3 cut Tempura pieces into the Plastic Cup!", "target": "cup" },
+				{ "id": &"cut_tempura", "title": "Step 4: Cut Tempura", "body": "Click the Scissors on the table (or press 2) and click the cooked Tempura on the Prep Board to cut it into pieces.", "target": "board" },
+				{ "id": &"pack_cup", "title": "Step 5: Pack into Plastic Cup", "body": "Click the Scooper on the table (or press 1) and drag the cut Tempura into the Plastic Cup!", "target": "cup" },
 				{ "id": &"done", "title": "Tempura Ready!", "body": "Great job! Day 2 is starting now.", "target": "none" },
 			]
 		4:
@@ -99,14 +99,14 @@ func _build_steps_for_day(day: int) -> Array[Dictionary]:
 				{ "id": &"bc_drop_2", "title": "Step 3: Drop Both in Wok", "body": "Click both sugar-coated Banana Cues on the Prep Board to drop them into the wok!", "target": "board" },
 				{ "id": &"bc_cook_2", "title": "Step 4: Fry Until Golden", "body": "Wait for both Banana Cues to turn golden (no flipping needed!).", "target": "item" },
 				{ "id": &"bc_to_board_2", "title": "Step 5: Scoop to Prep Board", "body": "Scoop both cooked Banana Cues out of the wok and place them on the Prep Board.", "target": "board" },
-				{ "id": &"bc_skewer", "title": "Step 6: Skewer 2 Banana Cues", "body": "Select Sticks (press 3) and click both cooked Banana Cues to skewer 2 onto a stick!", "target": "board" },
+				{ "id": &"bc_skewer", "title": "Step 6: Skewer 2 Banana Cues", "body": "Click the Skewers on the counter (or press 3) and click both cooked Banana Cues to skewer 2 onto a stick!", "target": "board" },
 				{ "id": &"kamote_tip", "title": "Kamote Cue Also Unlocked!", "body": "Kamote Cue works the exact same way (Coat with Sugar -> Fry), except you skewer 3 pieces onto a stick!", "target": "container:kamote_cue", "button": "Start Day 5" },
 			]
 		7:
 			return [
 				{ "id": &"spawn_pinaypay", "title": "New food unlocked! Pinaypay has been added to your shelf!", "body": "Click the Pinaypay container to place a banana on the Prep Board.", "target": "container:pinaypay" },
-				{ "id": &"pp_cut", "title": "Step 2: Cut into Fan Shape", "body": "Select Scissors (press 2) and click Pinaypay on the Prep Board to cut it into a fan.", "target": "board" },
-				{ "id": &"pp_batter", "title": "Step 3: Dip in Batter", "body": "Switch to Scooper (press 1) and drag the fan-cut Pinaypay onto the Batter Bowl.", "target": "batter" },
+				{ "id": &"pp_cut", "title": "Step 2: Cut into Fan Shape", "body": "Click the Scissors on the table (or press 2) and click Pinaypay on the Prep Board to cut it into a fan.", "target": "board" },
+				{ "id": &"pp_batter", "title": "Step 3: Dip in Batter", "body": "Click the Scooper on the table (or press 1) and drag the fan-cut Pinaypay onto the Batter Bowl.", "target": "batter" },
 				{ "id": &"pp_drop", "title": "Step 4: Fry Pinaypay", "body": "Click the battered Pinaypay on the Prep Board to drop it into the wok!", "target": "board" },
 				{ "id": &"pp_cook_flip", "title": "Step 5: Fry & Flip Pinaypay", "body": "Wait for one side to brown, then right-click to flip Pinaypay until both sides are golden.", "target": "item" },
 				{ "id": &"pp_to_board", "title": "Step 6: Scoop to Prep Board", "body": "Scoop the cooked Pinaypay out of the wok onto the Prep Board.", "target": "board" },
@@ -128,7 +128,7 @@ func _build_ui() -> void:
 	_banner = PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.12, 0.09, 0.07, 0.92)
-	style.set_corner_radius_all(12)
+	style.set_corner_radius_all(0)
 	style.set_border_width_all(2)
 	style.border_color = Color("ffd166")
 	style.set_content_margin_all(14)
@@ -244,16 +244,10 @@ func _process(delta: float) -> void:
 			if is_instance_valid(_tracked_item) and _tracked_item.is_on_board:
 				_apply_step(_step_index + 1)
 		&"cut_tempura":
-			var cut_count: int = 0
-			for item in _board.items:
-				if is_instance_valid(item) and item.food and item.food.id == &"tempura" and item.is_cut_piece:
-					cut_count += 1
-			if cut_count >= 3:
+			if is_instance_valid(_tracked_item) and _tracked_item.is_cut_piece:
 				_apply_step(_step_index + 1)
 		&"pack_cup":
-			var packed: int = _cup.raw_piece_count(&"tempura") if _cup else 0
-			_body_label.text = "Switch back to Scooper (press 1) and drag all 3 cut Tempura pieces into the Plastic Cup! (%d / 3)" % mini(packed, 3)
-			if packed >= 3:
+			if _cup and _cup.count(&"tempura") >= 1:
 				_apply_step(_step_index + 1)
 		&"turon_sugar", &"pp_sugar":
 			if is_instance_valid(_tracked_item) and _tracked_item.has_sugar:

@@ -11,6 +11,10 @@ enum Kind { BATTER_BOWL, SUGAR_BOWL, LUMPIA_BOARD }
 	set(value):
 		kind = value
 		queue_redraw()
+@export var texture: Texture2D:
+	set(value):
+		texture = value
+		queue_redraw()
 @export var unlock_day: int = 1
 @export var size: Vector2 = Vector2(240, 110)
 
@@ -23,6 +27,7 @@ var hovered: bool = false:
 
 func _ready() -> void:
 	add_to_group(&"prep_station")
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	refresh()
 
 
@@ -94,16 +99,20 @@ func _draw() -> void:
 	if hovered:
 		draw_rect(Rect2(-w * 0.5 - 10, -h - 20, w + 20, h + 30), Color(1, 1, 1, 0.14))
 
-	match kind:
-		Kind.BATTER_BOWL:
-			_draw_bowl(Color("d98a3c"), Color("f5b963"), w, h)
-		Kind.SUGAR_BOWL:
-			_draw_bowl(Color("d6c9b8"), Color("fff8eb"), w, h)
-		Kind.LUMPIA_BOARD:
-			# Wooden cutting/wrapping board + wrapper stack.
-			draw_rect(Rect2(-w * 0.5, -h * 0.32, w, h * 0.32), Color("b88b58"))
-			draw_rect(Rect2(-w * 0.45, -h * 0.28, w * 0.9, h * 0.22), Color("d4a772"))
-			draw_rect(Rect2(-w * 0.28, -h * 0.46, w * 0.56, h * 0.18), Color("f5ebd6"))
+	if texture:
+		var tex_s: Vector2 = texture.get_size() * 4.0
+		draw_texture_rect(texture, Rect2(-tex_s.x * 0.5, -tex_s.y, tex_s.x, tex_s.y), false)
+	else:
+		match kind:
+			Kind.BATTER_BOWL:
+				_draw_bowl(Color("d98a3c"), Color("f5b963"), w, h)
+			Kind.SUGAR_BOWL:
+				_draw_bowl(Color("d6c9b8"), Color("fff8eb"), w, h)
+			Kind.LUMPIA_BOARD:
+				# Wooden cutting/wrapping board + wrapper stack.
+				draw_rect(Rect2(-w * 0.5, -h * 0.32, w, h * 0.32), Color("b88b58"))
+				draw_rect(Rect2(-w * 0.45, -h * 0.28, w * 0.9, h * 0.22), Color("d4a772"))
+				draw_rect(Rect2(-w * 0.28, -h * 0.46, w * 0.56, h * 0.18), Color("f5ebd6"))
 
 	var font: Font = ThemeDB.fallback_font
 	var pos := Vector2(-w * 0.5 - 30, 34)

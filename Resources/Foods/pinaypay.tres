@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://1aaddfuhte0j" path="res://Scripts/food_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://d4hie74het1vn" path="res://Assets/fishball.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://b0p2udftqhrje" path="res://Assets/STALL/pinaypay_container.png" id="3_ctex"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,6 +10,7 @@ id = &"pinaypay"
 display_name = "Pinaypay"
 unlock_day = 7
 difficulty_value = 5
+container_texture = ExtResource("3_ctex")
 container_style = 1
 container_color = Color(0.902, 0.224, 0.275, 1)
 size = Vector2(110, 52)

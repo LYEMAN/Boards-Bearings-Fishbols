@@ -5,18 +5,23 @@ extends Node2D
 ## while the player cuts, dips, wraps, or skewers it.
 ## Origin = bottom-centre of the board.
 
-@export var size: Vector2 = Vector2(560, 210):
+@export var texture: Texture2D = preload("res://Assets/STALL/prep_station.png"):
+	set(value):
+		texture = value
+		queue_redraw()
+@export var size: Vector2 = Vector2(772, 144):
 	set(value):
 		size = value
 		queue_redraw()
 @export var columns: int = 4
-@export var padding: Vector2 = Vector2(28, 24)
+@export var padding: Vector2 = Vector2(60, 20)
 
 var items: Array[FriedItem] = []
 
 
 func _ready() -> void:
 	add_to_group(&"prep_board")
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func contains_point(global_point: Vector2) -> bool:
@@ -72,10 +77,12 @@ func _layout() -> void:
 
 func _draw() -> void:
 	var r := Rect2(-size.x * 0.5, -size.y, size.x, size.y)
-	# Wooden cutting/prep board placeholder.
-	draw_rect(r.grow(8), Color("6b4a2b"))
-	draw_rect(r, Color("cfa572"))
-	draw_rect(r.grow(-6), Color("deb887"))
+	if texture:
+		draw_texture_rect(texture, r, false)
+	else:
+		draw_rect(r.grow(8), Color("6b4a2b"))
+		draw_rect(r, Color("cfa572"))
+		draw_rect(r.grow(-6), Color("deb887"))
 	var font: Font = ThemeDB.fallback_font
 	var pos := Vector2(-size.x * 0.5, 34)
 	draw_string_outline(font, pos, "Prep Board", HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, 6, Color.BLACK)

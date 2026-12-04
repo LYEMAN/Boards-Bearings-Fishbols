@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" uid="uid://1aaddfuhte0j" path="res://Scripts/food_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://d4hie74het1vn" path="res://Assets/fishball.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://endt3e8v4o1c" path="res://Assets/STALL/fishball_container.png" id="3_ctex"]
 
 [resource]
 script = ExtResource("1_script")
+container_texture = ExtResource("3_ctex")
 container_color = Color(0.227, 0.482, 0.835, 1)
 raw_color = Color(0.94902, 0.937255, 0.901961, 1)
 golden_color = Color(0.85098, 0.588235, 0.168627, 1)

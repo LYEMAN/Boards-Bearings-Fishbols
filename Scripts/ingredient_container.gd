@@ -31,6 +31,7 @@ var _piece_offsets: Array[Vector3] = []
 
 func _ready() -> void:
 	add_to_group(&"ingredient_container")
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(name)
 	for i in 6:
@@ -85,9 +86,13 @@ func _draw() -> void:
 	if hovered and not locked:
 		draw_rect(Rect2(-w * 0.5 - 10, -h - 70, w + 20, h + 80), Color(1, 1, 1, 0.12))
 
-	_draw_back(body, w, h)
-	_draw_pieces(tint, w, h)
-	_draw_front(body, w, h)
+	if food.container_texture:
+		var tex_s: Vector2 = food.container_texture.get_size() * 4.0
+		draw_texture_rect(food.container_texture, Rect2(-tex_s.x * 0.5, -tex_s.y, tex_s.x, tex_s.y), false, tint)
+	else:
+		_draw_back(body, w, h)
+		_draw_pieces(tint, w, h)
+		_draw_front(body, w, h)
 
 	# Name / lock label under the container.
 	var font: Font = ThemeDB.fallback_font

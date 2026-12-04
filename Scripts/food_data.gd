@@ -13,7 +13,9 @@ extends Resource
 @export_range(1, 10) var difficulty_value: int = 1
 
 @export_group("Container")
-## What the raw pieces sit in on the ingredient shelf.
+## Sprite for this food's container on the shelf (falls back to procedural shape if empty).
+@export var container_texture: Texture2D
+## What the raw pieces sit in on the ingredient shelf (used if container_texture is empty).
 @export var container_style: ContainerStyle = ContainerStyle.TUB
 @export var container_color: Color = Color("3a7bd5")
 

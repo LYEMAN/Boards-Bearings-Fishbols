@@ -13,10 +13,6 @@ var _money_label: Label
 var _toast: Label
 var _tickets_box: VBoxContainer
 var _ticket_bars: Dictionary = {}  # Order -> ProgressBar
-var _stove_knob: StoveKnob
-var _tool_buttons: Array[Button] = []
-var _temp_bar: ProgressBar
-var _temp_label: Label
 var _toast_tween: Tween
 
 
@@ -28,7 +24,6 @@ func _ready() -> void:
 
 	_build_top_bar(root)
 	_build_tickets(root)
-	_build_stove(root)
 
 	OrderManager.money_changed.connect(_on_money_changed)
 	OrderManager.order_accepted.connect(_on_order_accepted)
@@ -41,10 +36,7 @@ func _ready() -> void:
 		paper_bag.contents_changed.connect(_rebuild_tickets)
 	if skewer_stand:
 		skewer_stand.contents_changed.connect(_rebuild_tickets)
-	if stove:
-		stove.knob_changed.connect(_on_stove_knob_changed)
 	if kitchen:
-		kitchen.tool_changed.connect(_on_tool_changed)
 		kitchen.action_feedback.connect(_on_action_feedback)
 	_rebuild_tickets()
 	_announce_new_foods.call_deferred()
@@ -66,10 +58,6 @@ func _process(_delta: float) -> void:
 		var ratio: float = order.time_ratio()
 		bar.value = ratio
 		bar.modulate = Color.RED.lerp(Color.GREEN, ratio)
-	if stove:
-		_temp_bar.value = stove.get_temperature_ratio()
-		_temp_bar.modulate = Color(0.4, 0.6, 1.0).lerp(Color(1.0, 0.3, 0.1), stove.get_temperature_ratio())
-		_temp_label.text = "Oil: %s" % stove.get_temperature_label()
 
 
 # ---------------------------------------------------------------- building
@@ -78,7 +66,7 @@ func _panel(parent: Control) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.1, 0.08, 0.06, 0.85)
-	style.set_corner_radius_all(8)
+	style.set_corner_radius_all(0)
 	style.set_content_margin_all(8)
 	panel.add_theme_stylebox_override("panel", style)
 	parent.add_child(panel)
@@ -104,7 +92,6 @@ func _build_top_bar(root: Control) -> void:
 	panel.add_child(hbox)
 	_money_label = _label("P %d" % OrderManager.money, 22, Color("ffd166"))
 	hbox.add_child(_money_label)
-	hbox.add_child(_label("1-3: Tools    LMB drag: move / prep / pack    RMB: flip", 14, Color(1, 1, 1, 0.7)))
 
 	_toast = _label("", 20)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -129,44 +116,6 @@ func _build_tickets(root: Control) -> void:
 	_tickets_box = VBoxContainer.new()
 	_tickets_box.add_theme_constant_override("separation", 6)
 	vbox.add_child(_tickets_box)
-
-
-func _build_stove(root: Control) -> void:
-	var panel := _panel(root)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	panel.offset_bottom = -6
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 6)
-	panel.add_child(hbox)
-	hbox.add_child(_label("Stove:", 16, Color("ffd166")))
-	_stove_knob = StoveKnob.new()
-	_stove_knob.value = stove.knob_value if stove else 0.6
-	_stove_knob.value_changed.connect(func(v: float): if stove: stove.set_knob(v))
-	hbox.add_child(_stove_knob)
-	_temp_label = _label("Oil: -", 14)
-	_temp_label.custom_minimum_size = Vector2(110, 0)
-	hbox.add_child(_temp_label)
-	_temp_bar = ProgressBar.new()
-	_temp_bar.max_value = 1.0
-	_temp_bar.show_percentage = false
-	_temp_bar.custom_minimum_size = Vector2(120, 18)
-	_temp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hbox.add_child(_temp_bar)
-
-	hbox.add_child(_label("   Tools:", 16, Color("ffd166")))
-	var tool_group := ButtonGroup.new()
-	for i in KitchenInput.TOOL_NAMES.size():
-		var tb := Button.new()
-		tb.text = "%d:%s" % [i + 1, KitchenInput.TOOL_NAMES[i]]
-		tb.toggle_mode = true
-		tb.button_group = tool_group
-		tb.focus_mode = Control.FOCUS_NONE
-		tb.button_pressed = kitchen != null and kitchen.active_tool == i
-		tb.pressed.connect(func(): if kitchen: kitchen.set_tool(i as KitchenInput.Tool))
-		hbox.add_child(tb)
-		_tool_buttons.append(tb)
 
 
 # ---------------------------------------------------------------- tickets
@@ -202,7 +151,7 @@ func _make_ticket(order: Order) -> Control:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("fff3d6") if order.state == Order.State.ACCEPTED else Color("d6ffd9")
-	style.set_corner_radius_all(4)
+	style.set_corner_radius_all(0)
 	style.set_content_margin_all(6)
 	style.border_color = order.customer_color
 	style.border_width_left = 6
@@ -260,16 +209,6 @@ func _on_money_changed(total: int) -> void:
 
 func _on_order_accepted(_order: Order) -> void:
 	_rebuild_tickets()
-
-
-func _on_stove_knob_changed(new_value: float) -> void:
-	if _stove_knob:
-		_stove_knob.value = new_value
-
-
-func _on_tool_changed(new_tool: KitchenInput.Tool) -> void:
-	if new_tool >= 0 and new_tool < _tool_buttons.size():
-		_tool_buttons[new_tool].set_pressed_no_signal(true)
 
 
 func _on_action_feedback(message: String, ok: bool) -> void:

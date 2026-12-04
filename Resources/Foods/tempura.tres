@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://1aaddfuhte0j" path="res://Scripts/food_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://d4hie74het1vn" path="res://Assets/fishball.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://saflio3fes05" path="res://Assets/STALL/tempura_container.png" id="3_ctex"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,6 +10,7 @@ id = &"tempura"
 display_name = "Tempura"
 unlock_day = 2
 difficulty_value = 2
+container_texture = ExtResource("3_ctex")
 container_style = 2
 container_color = Color(0.69, 0.718, 0.749, 1)
 size = Vector2(88, 34)

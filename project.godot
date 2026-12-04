@@ -18,10 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 OrderManager="*res://Scripts/order_manager.gd"
-<<<<<<< HEAD
-=======
 PlayerData="*res://Scripts/player_data.gd"
->>>>>>> 6431bf169a2bb9ea129a1a229bd0cf837ed80e1b
 DialogueManager="*uid://c3rodes2l3gxb"
 
 [display]
@@ -67,11 +64,7 @@ push={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://Resources/dialogue/test.dialogue", "res://Resources/dialogue/skating_tutorial.dialogue")
-
-[internationalization]
-
-locale/translations_pot_files=PackedStringArray("res://Resources/dialogue/test.dialogue")
+locale/translations_pot_files=PackedStringArray("res://Resources/dialogue/test.dialogue", "res://Resources/dialogue/skating_tutorial.dialogue", "res://Resources/dialogue/cooking_tutorial.dialogue")
 
 [layer_names]
 

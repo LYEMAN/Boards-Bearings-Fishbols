@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://1aaddfuhte0j" path="res://Scripts/food_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://d4hie74het1vn" path="res://Assets/fishball.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://bt7nlhehy4igk" path="res://Assets/STALL/banana_cue_container.png" id="3_ctex"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,6 +10,7 @@ id = &"banana_cue"
 display_name = "Banana Cue"
 unlock_day = 5
 difficulty_value = 3
+container_texture = ExtResource("3_ctex")
 container_style = 4
 container_color = Color(0.627, 0.439, 0.235, 1)
 size = Vector2(105, 44)

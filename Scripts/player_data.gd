@@ -8,17 +8,17 @@ const SAVE_PATH := "user://player_save.xml"
 
 const STAT_DEFS := {
 	"skate_speed": {
-		"name": "Bearings (Skate Speed)",
-		"description": "Increases top skate speed and push power.",
+		"name": "Better Bearings",
+		"description": "You've swapped out your bearings! You skate faster than before.",
 		"category": "skating",
-		"icon": "",
+		"icon": "res://Assets/upgrade_icons/better_bearings.png",
 		"base_cost": 25,
 		"cost_step": 20,
 		"max_level": 5,
 	},
 	"ollie_height": {
-		"name": "Deck Pop (Ollie Height)",
-		"description": "Increases ollie jump height for bigger tricks.",
+		"name": "Deck Pop",
+		"description": "You can pop your deck better! You have a higher jump height.",
 		"category": "skating",
 		"icon": "",
 		"base_cost": 25,
@@ -26,8 +26,8 @@ const STAT_DEFS := {
 		"max_level": 5,
 	},
 	"stove_heat": {
-		"name": "Burner Power (Stove Heat)",
-		"description": "Heats oil faster and increases cooking speed.",
+		"name": "Burner Power",
+		"description": "Your stove has upgrades that are definitely not dangerous! Your oil heats up faster and cooking speed is increased.",
 		"category": "cooking",
 		"icon": "",
 		"base_cost": 30,
@@ -35,17 +35,26 @@ const STAT_DEFS := {
 		"max_level": 5,
 	},
 	"customer_patience": {
-		"name": "Stall Appeal (Patience)",
-		"description": "Customers wait longer before losing patience.",
+		"name": "Stall Appeal",
+		"description": "Your stall is mesmerizing! Customers wait longer before losing patience.",
 		"category": "cooking",
 		"icon": "",
 		"base_cost": 30,
 		"cost_step": 25,
 		"max_level": 5,
 	},
+	"bigger_scooper": {
+		"name": "Bigger Scooper",
+		"description": "Your scooper is larger and can grab more food! Only cooked foods will be taken.",
+		"category": "cooking",
+		"icon": "",
+		"base_cost": 35,
+		"cost_step": 25,
+		"max_level": 5,
+	},
 	"sticker_bomb": {
 		"name": "Sticker Bomb",
-		"description": "Your board is full of stickers and looks sick as hell! Bonus points when doing tricks.",
+		"description": "Your board is full of stickers and looks sick as hell! You get bonus points when doing tricks.",
 		"category": "skating",
 		"icon": "",
 		"base_cost": 30,
@@ -72,7 +81,7 @@ const STAT_DEFS := {
 	},
 	"quality_oil": {
 		"name": "Higher Quality Oil",
-		"description": "You've got dat fancy oil! Food takes longer to burn after being cooked.",
+		"description": "You've got dat fancy oil! Your food will take longer to burn after being cooked.",
 		"category": "cooking",
 		"icon": "",
 		"base_cost": 35,
@@ -175,6 +184,15 @@ func apply_stats_to_stove(stove: Stove) -> void:
 	stove.max_heat = 1.7 * mult
 	if stove.oil_node and "burn_window_multiplier" in stove.oil_node:
 		stove.oil_node.burn_window_multiplier = 1.0 + oil_lv * 0.35
+
+
+func apply_stats_to_stirrer(stirrer: Stirrer) -> void:
+	if stirrer == null:
+		return
+	var lv: int = get_stat_level("bigger_scooper")
+	stirrer.max_capacity = 1 + lv
+	stirrer.radius = 26.0 * (1.0 + lv * 0.2)
+	stirrer.scale = Vector2.ONE * (1.0 + lv * 0.15)
 
 
 func apply_stats_to_player(player: Node) -> void:

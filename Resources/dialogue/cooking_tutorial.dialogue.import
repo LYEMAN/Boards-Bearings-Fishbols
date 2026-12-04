@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://busxtd4n44030"
+path="res://.godot/imported/cooking_tutorial.dialogue-325cbadfd7b504c2a0560ef9aea52b1f.tres"
+
+[deps]
+
+source_file="res://Resources/dialogue/cooking_tutorial.dialogue"
+dest_files=["res://.godot/imported/cooking_tutorial.dialogue-325cbadfd7b504c2a0560ef9aea52b1f.tres"]
+
+[params]
+
+defaults=true

@@ -13,6 +13,10 @@ enum Kind { PLASTIC_CUP, PAPER_BAG, SKEWER }
 	set(value):
 		kind = value
 		queue_redraw()
+@export var texture: Texture2D:
+	set(value):
+		texture = value
+		queue_redraw()
 @export var size: Vector2 = Vector2(180, 170)
 
 var hovered: bool = false:
@@ -27,6 +31,7 @@ var stored: Array[Dictionary] = []
 
 func _ready() -> void:
 	add_to_group(&"serving_container")
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func contains_point(global_point: Vector2) -> bool:
@@ -81,16 +86,8 @@ func try_add_item(item: FriedItem) -> Dictionary:
 
 
 ## Number of order units of `food_id` packed in this container.
-## Foods that cut into N pieces (e.g. Tempura = 3) count N cut pieces = 1 order unit.
 func count(food_id: StringName) -> int:
-	var raw_count: int = 0
-	for entry in stored:
-		if entry["food_id"] == food_id:
-			raw_count += 1
-	var food := FoodCatalog.get_food(food_id)
-	if food and food.cut_pieces_after_cook > 1:
-		return raw_count / food.cut_pieces_after_cook
-	return raw_count
+	return raw_piece_count(food_id)
 
 
 func raw_piece_count(food_id: StringName) -> int:
@@ -103,16 +100,14 @@ func raw_piece_count(food_id: StringName) -> int:
 
 ## Removes `qty` order units of `food_id` (best quality first) and returns their entries.
 func take_entries(food_id: StringName, qty: int) -> Array[Dictionary]:
-	var food := FoodCatalog.get_food(food_id)
-	var pieces_needed: int = qty * (food.cut_pieces_after_cook if (food and food.cut_pieces_after_cook > 1) else 1)
 	var matching: Array[Dictionary] = []
 	for entry in stored:
 		if entry["food_id"] == food_id:
 			matching.append(entry)
-	if matching.size() < pieces_needed:
+	if matching.size() < qty:
 		return []
 	matching.sort_custom(func(a: Dictionary, b: Dictionary): return float(a["quality"]) > float(b["quality"]))
-	var taken: Array[Dictionary] = matching.slice(0, pieces_needed)
+	var taken: Array[Dictionary] = matching.slice(0, qty)
 	for entry in taken:
 		stored.erase(entry)
 	contents_changed.emit()
@@ -132,7 +127,10 @@ func _draw() -> void:
 	if hovered:
 		draw_rect(Rect2(-w * 0.5 - 10, -h - 20, w + 20, h + 30), Color(1, 1, 1, 0.14))
 
-	if kind == Kind.PLASTIC_CUP:
+	if texture:
+		var tex_s: Vector2 = texture.get_size() * 4.0
+		draw_texture_rect(texture, Rect2(-tex_s.x * 0.5, -tex_s.y, tex_s.x, tex_s.y), false)
+	elif kind == Kind.PLASTIC_CUP:
 		var cup := PackedVector2Array([
 			Vector2(-w * 0.42, -h), Vector2(w * 0.42, -h),
 			Vector2(w * 0.3, 0), Vector2(-w * 0.3, 0),

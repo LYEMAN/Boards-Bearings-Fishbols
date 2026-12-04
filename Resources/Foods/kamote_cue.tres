@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://1aaddfuhte0j" path="res://Scripts/food_data.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://d4hie74het1vn" path="res://Assets/fishball.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://bqcdevpdpkx6l" path="res://Assets/STALL/kamote_cue_container.png" id="3_ctex"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,6 +10,7 @@ id = &"kamote_cue"
 display_name = "Kamote Cue"
 unlock_day = 5
 difficulty_value = 4
+container_texture = ExtResource("3_ctex")
 container_style = 5
 container_color = Color(0.545, 0.42, 0.29, 1)
 size = Vector2(92, 46)

@@ -83,8 +83,6 @@ func _build_shape() -> void:
 
 
 func _effective_size() -> Vector2:
-	if is_cut_piece and food.cut_pieces_after_cook > 0:
-		return Vector2(maxf(food.size.x / float(food.cut_pieces_after_cook), 26.0), food.size.y * 0.9)
 	if is_skewered and food.skewer_count > 0:
 		return Vector2(food.size.x * 1.15, food.size.y * 1.1)
 	return food.size
@@ -460,3 +458,8 @@ func _draw() -> void:
 	if is_skewered:
 		# Bamboo skewer stick through the pieces.
 		draw_line(Vector2(-s.x * 0.65, 0), Vector2(s.x * 0.65, 0), Color("c8a165"), 6)
+	if is_cut_piece and food.cut_pieces_after_cook > 1:
+		# Visual cut lines across the clump of pieces.
+		for i in range(1, food.cut_pieces_after_cook):
+			var x: float = lerpf(-s.x * 0.35, s.x * 0.35, float(i) / float(food.cut_pieces_after_cook))
+			draw_line(Vector2(x, -s.y * 0.45), Vector2(x, s.y * 0.45), Color(0.15, 0.08, 0.03, 0.85), 3)

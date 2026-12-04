@@ -103,7 +103,7 @@ func _build_bubble() -> void:
 	_bubble = PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(1, 1, 1, 0.95)
-	style.set_corner_radius_all(18)
+	style.set_corner_radius_all(0)
 	style.set_content_margin_all(16)
 	style.border_color = Color(0.15, 0.15, 0.15)
 	style.set_border_width_all(4)

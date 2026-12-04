@@ -18,7 +18,7 @@ enum Stage {
 
 const DIALOGUE_PATH := "res://Resources/dialogue/skating_tutorial.dialogue"
 const BALLOON_PATH := "res://Resources/dialogue/balloon.tscn"
-const NEXT_SCENE_PATH := "res://Scenes/Day 1.tscn"
+const NEXT_SCENE_PATH := "res://Scenes/cooking_tutorial.tscn"
 const COMBO_FONT: Font = preload("res://Fonts/Bangers-Regular.ttf")
 const SFX_DELIVERY_SUCCESS: AudioStream = preload("res://Sounds/Combo/delivery_success.mp3")
 
@@ -303,7 +303,9 @@ func _on_order_delivered(order: Order) -> void:
 	stage = Stage.COMPLETE
 	_objective_panel.visible = false
 	await get_tree().create_timer(1.4).timeout
-	_show_tutorial_complete(order.payment, order.trick_bonus)
+	await _run_dialogue("after_delivery")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file(NEXT_SCENE_PATH)
 
 
 func _show_tutorial_complete(total_paid: int, trick_tip: int) -> void:
@@ -412,7 +414,7 @@ func _build_tutorial_ui() -> void:
 	style.bg_color = Color(0.08, 0.09, 0.13, 0.90)
 	style.border_color = Color("ffd166")
 	style.border_width_left = 5
-	style.set_corner_radius_all(8)
+	style.set_corner_radius_all(0)
 	style.set_content_margin_all(12)
 	_objective_panel.add_theme_stylebox_override("panel", style)
 	_objective_panel.anchor_left = 0.0
@@ -468,7 +470,7 @@ func _build_tutorial_ui() -> void:
 	cstyle.bg_color = Color(0.08, 0.09, 0.13, 0.94)
 	cstyle.border_color = Color("8cff8c")
 	cstyle.set_border_width_all(3)
-	cstyle.set_corner_radius_all(12)
+	cstyle.set_corner_radius_all(0)
 	cstyle.set_content_margin_all(24)
 	_complete_panel.add_theme_stylebox_override("panel", cstyle)
 	_complete_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)

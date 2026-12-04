@@ -112,13 +112,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		var mouse: Vector2 = get_global_mouse_position()
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			# If a cooked item is already stuck on the scooper, clicking tries to place it.
-			if stirrer and stirrer.active and stirrer.stuck_item != null:
+			# If cooked item(s) are already stuck on the scooper, clicking tries to place them.
+			if stirrer and stirrer.active and stirrer.has_stuck_items():
 				_try_place_scooped(mouse)
 				get_viewport().set_input_as_handled()
 				return
 
+			# 1. Clickable tools hung on the table (Scooper / Scissors) or SkewerStand (Sticks)
+			var tool_spot := _tool_spot_at(mouse)
+			if tool_spot:
+				set_tool(tool_spot.tool)
+				action_feedback.emit("%s selected!" % TOOL_NAMES[tool_spot.tool], true)
+				get_viewport().set_input_as_handled()
+				return
+
 			var item := _item_at(mouse)
+			var serve_click := _serving_container_at(mouse)
+			if serve_click and serve_click.kind == ServingContainer.Kind.SKEWER and item == null:
+				set_tool(Tool.STICKS)
+				action_feedback.emit("Sticks selected! Click cooked Banana/Kamote Cue to skewer.", true)
+				get_viewport().set_input_as_handled()
+				return
+
 			match active_tool:
 				Tool.SCOOPER:
 					var container := _container_at(mouse)
@@ -166,30 +181,16 @@ func _use_scissors(item: FriedItem) -> void:
 			action_feedback.emit("Cut %s while it's raw!" % item.food.display_name, false)
 		return
 
-	# 2. Cooked Tempura -> split into 3 pieces on the Prep Board
+	# 2. Cooked Tempura -> cut in place into a clump of 3 pieces (single entity)
 	if item.food.cut_pieces_after_cook > 1:
 		if item.is_cut_piece:
-			action_feedback.emit("Tempura is already cut into pieces!", false)
+			action_feedback.emit("Tempura is already cut!", false)
 			return
 		if item.doneness == FriedItem.Doneness.RAW:
 			action_feedback.emit("Fry Tempura before cutting it!", false)
 			return
-		var pos: Vector2 = item.global_position
-		var food_data: FoodData = item.food
-		var prog_a: float = item.side_progress[FriedItem.SIDE_A]
-		var prog_b: float = item.side_progress[FriedItem.SIDE_B]
-		if item.is_on_board and prep_board:
-			prep_board.remove_item(item)
-		item.queue_free()
-		for i in food_data.cut_pieces_after_cook:
-			var offset := Vector2((i - 1) * 34.0, randf_range(-8.0, 8.0))
-			var piece := spawn_food(food_data, pos + offset)
-			piece.side_progress[FriedItem.SIDE_A] = prog_a
-			piece.side_progress[FriedItem.SIDE_B] = prog_b
-			piece.make_cut_piece()
-			if prep_board:
-				prep_board.place_item(piece)
-		action_feedback.emit("Cut Tempura into %d pieces! Drag them into the Plastic Cup." % food_data.cut_pieces_after_cook, true)
+		item.make_cut_piece()
+		action_feedback.emit("Cut Tempura into %d pieces! Drag it into the Plastic Cup." % item.food.cut_pieces_after_cook, true)
 		return
 
 	action_feedback.emit("%s doesn't need to be cut." % item.food.display_name, false)
@@ -275,12 +276,19 @@ func _serving_container_at(pos: Vector2) -> ServingContainer:
 	return null
 
 
+func _tool_spot_at(pos: Vector2) -> ToolSpot:
+	for ts in get_tree().get_nodes_in_group(&"tool_spot"):
+		if ts is ToolSpot and ts.is_visible_in_tree() and ts.contains_point(pos):
+			return ts
+	return null
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if held:
 			_release_held()
 		elif stirrer and stirrer.active:
-			if stirrer.stuck_item != null:
+			if stirrer.has_stuck_items():
 				_try_place_scooped(get_global_mouse_position())
 			else:
 				stirrer.stop()
@@ -296,7 +304,7 @@ func _physics_process(_delta: float) -> void:
 	if stirrer and stirrer.active:
 		stirrer.target = mouse
 
-	var active_item: FriedItem = held if held else (stirrer.stuck_item if (stirrer and stirrer.stuck_item) else null)
+	var active_item: FriedItem = held if held else (stirrer.get_primary_stuck() if (stirrer and stirrer.has_stuck_items()) else null)
 	var new_hover: FriedItem = active_item if active_item else _item_at(mouse)
 	if new_hover != hovered:
 		hovered = new_hover
@@ -312,6 +320,11 @@ func _physics_process(_delta: float) -> void:
 	var hover_serve: ServingContainer = _serving_container_at(mouse) if active_item else null
 	for sc in get_tree().get_nodes_in_group(&"serving_container"):
 		sc.hovered = sc == hover_serve
+
+	var hover_tool: ToolSpot = _tool_spot_at(mouse) if not active_item else null
+	for ts in get_tree().get_nodes_in_group(&"tool_spot"):
+		ts.hovered = ts == hover_tool
+		ts.selected = ts.tool == active_tool
 
 	queue_redraw()
 
@@ -394,26 +407,34 @@ func _release_held() -> void:
 
 ## Scooped cooked food can ONLY leave the scooper onto the Prep Board, a Serving Container, or Trash.
 func _try_place_scooped(mouse: Vector2) -> void:
-	var item := stirrer.stuck_item
-	if not is_instance_valid(item):
+	if not stirrer.has_stuck_items():
 		stirrer.stop()
 		return
 
 	if trash and trash.contains_point(mouse):
-		stirrer.release_stuck().queue_free()
+		for it in stirrer.release_all_stuck():
+			it.queue_free()
+		stirrer.stop()
 		return
 
 	if prep_board and prep_board.contains_point(mouse):
-		var released := stirrer.release_stuck()
-		prep_board.place_item(released)
+		for it in stirrer.release_all_stuck():
+			prep_board.place_item(it)
+		stirrer.stop()
 		return
 
 	var serve := _serving_container_at(mouse)
 	if serve:
-		var res := serve.try_add_item(item)
-		action_feedback.emit(res["message"], res["ok"])
-		if res["ok"]:
-			stirrer.stuck_item = null
+		var any_ok := false
+		var last_msg := ""
+		for it in stirrer.stuck_items.duplicate():
+			var res := serve.try_add_item(it)
+			last_msg = res["message"]
+			if res["ok"]:
+				any_ok = true
+				stirrer.stuck_items.erase(it)
+		action_feedback.emit(last_msg, any_ok)
+		if not stirrer.has_stuck_items():
 			stirrer.stop()
 		return
 
