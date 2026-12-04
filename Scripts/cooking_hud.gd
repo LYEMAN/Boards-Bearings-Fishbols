@@ -76,7 +76,7 @@ func _panel(parent: Control) -> PanelContainer:
 func _label(text: String, size: int = 16, color: Color = Color.WHITE) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_size_override("font_size", size * 2)
 	label.add_theme_color_override("font_color", color)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
@@ -176,7 +176,7 @@ func _make_ticket(order: Order) -> Control:
 				where = "in bag"
 			elif skewer_stand:
 				have = skewer_stand.count(id)
-				where = "on stick"
+				where = "on skewer"
 			var need: int = order.items[id]
 			var color := Color("1b7a2a") if have >= need else Color("8a1c1c")
 			vbox.add_child(_label("  %s  %d / %d %s" % [food.display_name, mini(have, need), need, where], 13, color))

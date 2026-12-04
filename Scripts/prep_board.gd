@@ -85,5 +85,5 @@ func _draw() -> void:
 		draw_rect(r.grow(-6), Color("deb887"))
 	var font: Font = ThemeDB.fallback_font
 	var pos := Vector2(-size.x * 0.5, 34)
-	draw_string_outline(font, pos, "Prep Board", HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, 6, Color.BLACK)
-	draw_string(font, pos, "Prep Board", HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Color.WHITE)
+	draw_string_outline(font, pos, "Prep Board", HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, 6, Color.BLACK)
+	draw_string(font, pos, "Prep Board", HORIZONTAL_ALIGNMENT_CENTER, size.x, 52, Color.WHITE)

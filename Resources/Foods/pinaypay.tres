@@ -1,8 +1,17 @@
 [gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://b06kr5p8fj4kv"]
 
 [ext_resource type="Script" uid="uid://1aaddfuhte0j" path="res://Scripts/food_data.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://d4hie74het1vn" path="res://Assets/fishball.png" id="2_tex"]
-[ext_resource type="Texture2D" uid="uid://b0p2udftqhrje" path="res://Assets/STALL/pinaypay_container.png" id="3_ctex"]
+[ext_resource type="Texture2D" uid="uid://nq0e1ob3m7b5" path="res://Assets/FOOD/raw_banana_1.png" id="2_rb1"]
+[ext_resource type="Texture2D" uid="uid://crcsxedsui4ii" path="res://Assets/FOOD/raw_banana_2.png" id="3_rb2"]
+[ext_resource type="Texture2D" uid="uid://d2dp2hqnreoui" path="res://Assets/FOOD/pinaypay_cut_1.png" id="4_pc1"]
+[ext_resource type="Texture2D" uid="uid://c6eougyuo28gb" path="res://Assets/FOOD/pinaypay_cut_2.png" id="5_pc2"]
+[ext_resource type="Texture2D" uid="uid://dvi6vr5jufcw6" path="res://Assets/FOOD/battered_pinaypay_1.png" id="6_bp1"]
+[ext_resource type="Texture2D" uid="uid://dfjfmisbc3fds" path="res://Assets/FOOD/battered_pinaypay_2.png" id="7_bp2"]
+[ext_resource type="Texture2D" uid="uid://ddm3g38opolps" path="res://Assets/FOOD/cooked_pinaypay_1.png" id="8_cp1"]
+[ext_resource type="Texture2D" uid="uid://c6hyd53rogs37" path="res://Assets/FOOD/cooked_pinaypay_2.png" id="9_cp2"]
+[ext_resource type="Texture2D" uid="uid://bsql8vm6r6et8" path="res://Assets/FOOD/sugar_coated_pinaypay_1.png" id="10_sp1"]
+[ext_resource type="Texture2D" uid="uid://5yjymftyydf" path="res://Assets/FOOD/sugar_coated_pinaypay_2.png" id="11_sp2"]
+[ext_resource type="Texture2D" uid="uid://b0p2udftqhrje" path="res://Assets/STALL/pinaypay_container.png" id="12_ctex"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,15 +19,24 @@ id = &"pinaypay"
 display_name = "Pinaypay"
 unlock_day = 7
 difficulty_value = 5
-container_texture = ExtResource("3_ctex")
+container_texture = ExtResource("12_ctex")
 container_style = 1
 container_color = Color(0.902, 0.224, 0.275, 1)
-size = Vector2(110, 52)
-raw_color = Color(0.960784, 0.878431, 0.639216, 1)
-golden_color = Color(0.788235, 0.482353, 0.117647, 1)
-burnt_color = Color(0.180392, 0.0901961, 0.0313726, 1)
+texture = ExtResource("2_rb1")
+raw_textures = Array[Texture2D]([ExtResource("2_rb1"), ExtResource("3_rb2")])
+fan_cut_textures = Array[Texture2D]([ExtResource("4_pc1"), ExtResource("5_pc2")])
+battered_textures = Array[Texture2D]([ExtResource("6_bp1"), ExtResource("7_bp2")])
+cooked_textures = Array[Texture2D]([ExtResource("8_cp1"), ExtResource("9_cp2")])
+sugar_after_textures = Array[Texture2D]([ExtResource("10_sp1"), ExtResource("11_sp2")])
+size = Vector2(90, 56)
+texture_visible_size = 44.0
+texture_offset = Vector2(0, 0)
+raw_color = Color(1, 1, 1, 1)
+golden_color = Color(0.95, 0.72, 0.25, 1)
+burnt_color = Color(0.12, 0.08, 0.05, 1)
 cook_time_golden = 9.0
 cook_time_burnt = 20.0
+needs_flip = false
 top_side_rate = 0.2
 float_strength = 0.3
 mass = 0.22

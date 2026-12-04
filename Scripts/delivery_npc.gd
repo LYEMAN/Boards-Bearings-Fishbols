@@ -8,7 +8,7 @@ extends Node2D
 enum Mode { WAITING, HAPPY, UPSET, LEAVING }
 
 @export var body_height: float = 90.0
-@export var font_size: int = 12
+@export var font_size: int = 24
 @export var walk_speed: float = 160.0
 
 var order: Order

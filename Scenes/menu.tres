@@ -1,5 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://cahivcytun74k"]
 
+[ext_resource type="FontFile" uid="uid://bvcuoie2uic4e" path="res://Fonts/Silver.ttf" id="1_silver"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_13qdw"]
 bg_color = Color(0.8745098, 0.76862746, 0.11372549, 0.9607843)
 corner_radius_top_left = 20
@@ -27,6 +29,9 @@ corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
 
 [resource]
+default_font = ExtResource("1_silver")
+default_font_size = 32
 Button/styles/hover = SubResource("StyleBoxFlat_13qdw")
 Button/styles/normal = SubResource("StyleBoxFlat_xrivr")
 Panel/styles/panel = SubResource("StyleBoxFlat_vfy4u")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_vfy4u")

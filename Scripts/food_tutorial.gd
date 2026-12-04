@@ -99,8 +99,8 @@ func _build_steps_for_day(day: int) -> Array[Dictionary]:
 				{ "id": &"bc_drop_2", "title": "Step 3: Drop Both in Wok", "body": "Click both sugar-coated Banana Cues on the Prep Board to drop them into the wok!", "target": "board" },
 				{ "id": &"bc_cook_2", "title": "Step 4: Fry Until Golden", "body": "Wait for both Banana Cues to turn golden (no flipping needed!).", "target": "item" },
 				{ "id": &"bc_to_board_2", "title": "Step 5: Scoop to Prep Board", "body": "Scoop both cooked Banana Cues out of the wok and place them on the Prep Board.", "target": "board" },
-				{ "id": &"bc_skewer", "title": "Step 6: Skewer 2 Banana Cues", "body": "Click the Skewers on the counter (or press 3) and click both cooked Banana Cues to skewer 2 onto a stick!", "target": "board" },
-				{ "id": &"kamote_tip", "title": "Kamote Cue Also Unlocked!", "body": "Kamote Cue works the exact same way (Coat with Sugar -> Fry), except you skewer 3 pieces onto a stick!", "target": "container:kamote_cue", "button": "Start Day 5" },
+				{ "id": &"bc_skewer", "title": "Step 6: Skewer 2 Banana Cues", "body": "Click the Skewers on the counter (or press 3) and click both cooked Banana Cues to skewer 2 onto a skewer!", "target": "board" },
+				{ "id": &"kamote_tip", "title": "Kamote Cue Also Unlocked!", "body": "Kamote Cue works the exact same way (Coat with Sugar -> Fry), except you skewer 3 pieces onto a skewer!", "target": "container:kamote_cue", "button": "Start Day 5" },
 			]
 		7:
 			return [
@@ -149,13 +149,13 @@ func _build_ui() -> void:
 	hbox.add_child(vbox)
 
 	_title_label = Label.new()
-	_title_label.add_theme_font_size_override("font_size", 18)
+	_title_label.add_theme_font_size_override("font_size", 36)
 	_title_label.add_theme_color_override("font_color", Color("ffd166"))
 	_title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(_title_label)
 
 	_body_label = Label.new()
-	_body_label.add_theme_font_size_override("font_size", 15)
+	_body_label.add_theme_font_size_override("font_size", 30)
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(_body_label)

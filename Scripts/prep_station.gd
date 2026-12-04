@@ -116,8 +116,8 @@ func _draw() -> void:
 
 	var font: Font = ThemeDB.fallback_font
 	var pos := Vector2(-w * 0.5 - 30, 34)
-	draw_string_outline(font, pos, get_title(), HORIZONTAL_ALIGNMENT_CENTER, w + 60, 26, 6, Color.BLACK)
-	draw_string(font, pos, get_title(), HORIZONTAL_ALIGNMENT_CENTER, w + 60, 26, Color.WHITE)
+	draw_string_outline(font, pos, get_title(), HORIZONTAL_ALIGNMENT_CENTER, w + 60, 52, 6, Color.BLACK)
+	draw_string(font, pos, get_title(), HORIZONTAL_ALIGNMENT_CENTER, w + 60, 52, Color.WHITE)
 
 
 func _draw_bowl(bowl_color: Color, fill_color: Color, w: float, h: float) -> void:

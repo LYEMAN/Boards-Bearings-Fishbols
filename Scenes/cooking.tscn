@@ -118,15 +118,15 @@ unlock_day = 4
 [node name="ScooperSpot" type="Node2D" parent="." unique_id=839318360]
 z_index = -1
 texture_filter = 1
-position = Vector2(-77, 800)
+position = Vector2(-235, 808)
 script = ExtResource("14_tool")
 texture = ExtResource("22_scooper")
-size = Vector2(120, 340)
+size = Vector2(105, 340)
 
 [node name="ScissorsSpot" type="Node2D" parent="." unique_id=2136857531]
 z_index = -1
 texture_filter = 1
-position = Vector2(-182, 755)
+position = Vector2(-45, 761)
 script = ExtResource("14_tool")
 tool = 1
 texture = ExtResource("23_scissors")

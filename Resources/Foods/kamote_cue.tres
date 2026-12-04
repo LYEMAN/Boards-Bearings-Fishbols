@@ -1,8 +1,18 @@
 [gd_resource type="Resource" script_class="FoodData" format=3 uid="uid://bqe0sutppnwmn"]
 
 [ext_resource type="Script" uid="uid://1aaddfuhte0j" path="res://Scripts/food_data.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://d4hie74het1vn" path="res://Assets/fishball.png" id="2_tex"]
-[ext_resource type="Texture2D" uid="uid://bqcdevpdpkx6l" path="res://Assets/STALL/kamote_cue_container.png" id="3_ctex"]
+[ext_resource type="Texture2D" uid="uid://dofnu7wweei1h" path="res://Assets/FOOD/raw_kamote_1.png" id="2_rk1"]
+[ext_resource type="Texture2D" uid="uid://dv48ienkp5kma" path="res://Assets/FOOD/raw_kamote_2.png" id="3_rk2"]
+[ext_resource type="Texture2D" uid="uid://b0i8vy3h5ljq6" path="res://Assets/FOOD/raw_kamote_3.png" id="4_rk3"]
+[ext_resource type="Texture2D" uid="uid://diirq5ki3njwj" path="res://Assets/FOOD/sugar_coated_kamote_1.png" id="5_sk1"]
+[ext_resource type="Texture2D" uid="uid://dm8vk5ekj201w" path="res://Assets/FOOD/sugar_coated_kamote_2.png" id="6_sk2"]
+[ext_resource type="Texture2D" uid="uid://bd256h24651g2" path="res://Assets/FOOD/sugar_coated_kamote_3.png" id="7_sk3"]
+[ext_resource type="Texture2D" uid="uid://dqwjv6pdma6pn" path="res://Assets/FOOD/cooked_kamote_1.png" id="8_ck1"]
+[ext_resource type="Texture2D" uid="uid://cusk08etxn57k" path="res://Assets/FOOD/cooked_kamote_2.png" id="9_ck2"]
+[ext_resource type="Texture2D" uid="uid://cqjug5mtjavpr" path="res://Assets/FOOD/cooked_kamote_3.png" id="10_ck3"]
+[ext_resource type="Texture2D" uid="uid://dsi4lou5jm0xb" path="res://Assets/FOOD/skewer_kamote_cue.png" id="11_skkc"]
+[ext_resource type="Texture2D" uid="uid://dsl5vth53cacq" path="res://Assets/FOOD/skewer.png" id="12_sk"]
+[ext_resource type="Texture2D" uid="uid://bqcdevpdpkx6l" path="res://Assets/STALL/kamote_cue_container.png" id="13_ctex"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,13 +20,21 @@ id = &"kamote_cue"
 display_name = "Kamote Cue"
 unlock_day = 5
 difficulty_value = 4
-container_texture = ExtResource("3_ctex")
+container_texture = ExtResource("13_ctex")
 container_style = 5
 container_color = Color(0.545, 0.42, 0.29, 1)
-size = Vector2(92, 46)
-raw_color = Color(0.909804, 0.768627, 0.478431, 1)
-golden_color = Color(0.709804, 0.34902, 0.0941176, 1)
-burnt_color = Color(0.164706, 0.0784314, 0.0313726, 1)
+texture = ExtResource("2_rk1")
+raw_textures = Array[Texture2D]([ExtResource("2_rk1"), ExtResource("3_rk2"), ExtResource("4_rk3")])
+sugar_before_textures = Array[Texture2D]([ExtResource("5_sk1"), ExtResource("6_sk2"), ExtResource("7_sk3")])
+cooked_textures = Array[Texture2D]([ExtResource("8_ck1"), ExtResource("9_ck2"), ExtResource("10_ck3")])
+skewered_texture = ExtResource("11_skkc")
+skewer_texture = ExtResource("12_sk")
+size = Vector2(60, 48)
+texture_visible_size = 21.0
+texture_offset = Vector2(0, 0)
+raw_color = Color(1, 1, 1, 1)
+golden_color = Color(0.95, 0.72, 0.25, 1)
+burnt_color = Color(0.12, 0.08, 0.05, 1)
 cook_time_golden = 12.0
 cook_time_burnt = 25.0
 needs_flip = false
