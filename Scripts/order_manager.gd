@@ -46,6 +46,10 @@ var _next_id: int = 1
 func get_day_difficulty_range(day: int = -1) -> Vector2i:
 	if day < 0:
 		day = FoodCatalog.current_day()
+	if PlayerData.endless_mode:
+		var endless_day: int = maxi(day, 9)
+		var elapsed: int = endless_day - 9
+		return Vector2i(7 + int(elapsed / 3), 15 + int(elapsed / 2))
 	var clamped: int = clampi(day, 1, 9)
 	return DAY_DIFFICULTY_RANGES.get(clamped, Vector2i(3, 5))
 

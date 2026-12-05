@@ -5,6 +5,7 @@ extends Node
 signal data_changed
 
 const SAVE_PATH := "user://player_save.xml"
+const ENDLESS_SAVE_PATH := "user://endless_save.xml"
 
 const STAT_DEFS := {
 	"skate_speed": {
@@ -93,6 +94,7 @@ const STAT_DEFS := {
 var day: int = 0
 var money: int = 0
 var stats: Dictionary = {}
+var endless_mode: bool = false
 
 var _syncing_money: bool = false
 
@@ -179,7 +181,7 @@ func buy_upgrade(stat_id: String) -> bool:
 
 
 func advance_day() -> void:
-	day = mini(day + 1, 9)
+	day = (day + 1) if endless_mode else mini(day + 1, 9)
 	save_data()
 	data_changed.emit()
 
@@ -246,6 +248,20 @@ func apply_stats_to_player(player: Node) -> void:
 		player.max_grind_speed = 640.0 + wax_lv * 40.0
 
 
+func get_active_save_path() -> String:
+	return ENDLESS_SAVE_PATH if endless_mode else SAVE_PATH
+
+
+func set_game_mode(is_endless: bool) -> void:
+	endless_mode = is_endless
+	day = 9 if endless_mode else 0
+	money = 0
+	_init_default_stats()
+	load_data()
+	sync_to_order_manager()
+	data_changed.emit()
+
+
 func save_data() -> Error:
 	var lines := PackedStringArray([
 		'<?xml version="1.0" encoding="UTF-8"?>',
@@ -259,7 +275,7 @@ func save_data() -> Error:
 	lines.append("\t</Stats>")
 	lines.append("</PlayerData>")
 
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(get_active_save_path(), FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
 	file.store_string("\n".join(lines) + "\n")
@@ -268,10 +284,11 @@ func save_data() -> Error:
 
 
 func load_data() -> Error:
-	if not FileAccess.file_exists(SAVE_PATH):
+	var path := get_active_save_path()
+	if not FileAccess.file_exists(path):
 		return ERR_FILE_NOT_FOUND
 	var parser := XMLParser.new()
-	var err: Error = parser.open(SAVE_PATH)
+	var err: Error = parser.open(path)
 	if err != OK:
 		return err
 
@@ -301,7 +318,7 @@ func load_data() -> Error:
 
 
 func reset_data() -> void:
-	day = 0
+	day = 9 if endless_mode else 0
 	money = 0
 	_init_default_stats()
 	sync_to_order_manager()
@@ -317,6 +334,8 @@ func _on_order_manager_money_changed(total: int) -> void:
 
 
 func get_day_scene_path(target_day: int = -1) -> String:
+	if endless_mode:
+		return "res://Scenes/Day 9.tscn"
 	var d: int = day if target_day < 0 else target_day
 	if d <= 0:
 		return DAY_0_SCENE
