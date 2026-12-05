@@ -10,8 +10,10 @@ signal left_stall(customer: Customer)
 enum Mode { ENTERING, WAITING, LEAVING }
 
 @export var walk_speed: float = 420.0
-@export var body_height: float = 300.0
+@export var body_height: float = 720.0
 @export var font_size: int = 60
+
+const FALLBACK_TEXTURE: Texture2D = preload("res://Assets/customers/female_customer1.png")
 
 var order: Order
 var mode: Mode = Mode.ENTERING
@@ -21,6 +23,7 @@ var skin_color: Color
 
 var _walk_time: float = 0.0
 var _bubble: PanelContainer
+var _nametag: PanelContainer
 var _patience_bar: ProgressBar
 var _accept_button: Button
 var _speech: Label
@@ -34,8 +37,11 @@ func setup(new_order: Order, start_pos: Vector2, stall_spot: Vector2) -> void:
 
 
 func _ready() -> void:
+	z_index = -4
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if order == null:
 		return
+	_build_nametag()
 	_build_bubble()
 	_build_speech()
 	_bubble.visible = false
@@ -72,6 +78,8 @@ func leave(toward_x: float) -> void:
 	mode = Mode.LEAVING
 	exit_x = toward_x
 	_bubble.visible = false
+	if _nametag:
+		_nametag.visible = false
 
 
 func say(text: String, seconds: float = 2.5) -> void:
@@ -99,6 +107,49 @@ func _on_order_failed(failed: Order, reason: String) -> void:
 
 # ---------------------------------------------------------------- UI
 
+func _build_nametag() -> void:
+	_nametag = PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.1, 0.1, 0.14, 0.9)
+	style.set_corner_radius_all(0)
+	style.set_content_margin_all(4)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 4
+	style.content_margin_bottom = 0
+	style.border_color = order.customer_color if order else Color.WHITE
+	style.set_border_width_all(3)
+	_nametag.add_theme_stylebox_override("panel", style)
+	_nametag.z_index = 10
+	_nametag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_nametag)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_bottom", -12)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_nametag.add_child(margin)
+
+	var name_label := _make_label(order.customer_name, Color.WHITE)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	margin.add_child(name_label)
+
+	_nametag.reset_size()
+	_position_nametag()
+	_nametag.resized.connect(_position_nametag)
+
+
+func _position_nametag() -> void:
+	if _nametag == null:
+		return
+	_nametag.position = Vector2(-_nametag.size.x * 0.5, -body_height * 0.50 - _nametag.size.y * 0.5 - 5.0)
+
+
+func _position_bubble() -> void:
+	if _bubble == null:
+		return
+	_bubble.position = Vector2(-_bubble.size.x * 0.5, -body_height - 20 - _bubble.size.y)
+
+
 func _build_bubble() -> void:
 	_bubble = PanelContainer.new()
 	var style := StyleBoxFlat.new()
@@ -115,8 +166,6 @@ func _build_bubble() -> void:
 	vbox.add_theme_constant_override("separation", 6)
 	_bubble.add_child(vbox)
 
-	var name_label := _make_label("%s:" % order.customer_name, Color(0.3, 0.3, 0.3))
-	vbox.add_child(name_label)
 	vbox.add_child(_make_label("Boss, pa-order ko!", Color.BLACK))
 
 	for id in order.items:
@@ -145,10 +194,10 @@ func _build_bubble() -> void:
 	_accept_button.pressed.connect(_on_accept_pressed)
 	vbox.add_child(_accept_button)
 
-	# Sit above the head, centred.
+	# Sit above the nametag, centred.
 	_bubble.reset_size()
-	_bubble.position = Vector2(-_bubble.size.x * 0.5, -body_height - 30 - _bubble.size.y)
-	_bubble.resized.connect(func(): _bubble.position = Vector2(-_bubble.size.x * 0.5, -body_height - 30 - _bubble.size.y))
+	_position_bubble()
+	_bubble.resized.connect(_position_bubble)
 
 
 func _build_speech() -> void:
@@ -173,26 +222,15 @@ func _make_label(text: String, color: Color) -> Label:
 	return label
 
 
-# ---------------------------------------------------------------- placeholder art
+# ---------------------------------------------------------------- customer sprite
 
 func _draw() -> void:
 	var bob: float = 0.0
-	var leg_swing: float = 0.0
 	if mode != Mode.WAITING:
-		bob = absf(sin(_walk_time * 10.0)) * -8.0
-		leg_swing = sin(_walk_time * 10.0) * 14.0
-	var h: float = body_height
-	var shirt: Color = order.customer_color if order else Color.SKY_BLUE
-	# Legs
-	draw_line(Vector2(-18, -h * 0.38 + bob), Vector2(-18 + leg_swing, 0), Color("2e3a59"), 22)
-	draw_line(Vector2(18, -h * 0.38 + bob), Vector2(18 - leg_swing, 0), Color("2e3a59"), 22)
-	# Torso
-	var torso := Rect2(-45, -h * 0.75 + bob, 90, h * 0.4)
-	draw_rect(torso, shirt)
-	# Arms
-	draw_line(Vector2(-45, -h * 0.72 + bob), Vector2(-60, -h * 0.45 + bob), shirt.darkened(0.2), 18)
-	draw_line(Vector2(45, -h * 0.72 + bob), Vector2(60, -h * 0.45 + bob), shirt.darkened(0.2), 18)
-	# Head
-	draw_circle(Vector2(0, -h * 0.87 + bob), h * 0.13, skin_color)
-	draw_circle(Vector2(-12, -h * 0.88 + bob), 4, Color.BLACK)
-	draw_circle(Vector2(12, -h * 0.88 + bob), 4, Color.BLACK)
+		bob = absf(sin(_walk_time * 10.0)) * -10.0
+	var tex: Texture2D = order.customer_texture if (order and order.customer_texture) else FALLBACK_TEXTURE
+	if tex:
+		var tex_size: Vector2 = tex.get_size()
+		var scale_f: float = body_height / maxf(1.0, tex_size.y)
+		var draw_size: Vector2 = tex_size * scale_f
+		draw_texture_rect(tex, Rect2(-draw_size.x * 0.5, -draw_size.y + bob, draw_size.x, draw_size.y), false)

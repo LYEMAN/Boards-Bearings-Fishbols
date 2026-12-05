@@ -108,7 +108,7 @@ func _build_steps_for_day(day: int) -> Array[Dictionary]:
 				{ "id": &"pp_cut", "title": "Step 2: Cut into Fan Shape", "body": "Click the Scissors on the table (or press 2) and click Pinaypay on the Prep Board to cut it into a fan.", "target": "board" },
 				{ "id": &"pp_batter", "title": "Step 3: Dip in Batter", "body": "Click the Scooper on the table (or press 1) and drag the fan-cut Pinaypay onto the Batter Bowl.", "target": "batter" },
 				{ "id": &"pp_drop", "title": "Step 4: Fry Pinaypay", "body": "Click the battered Pinaypay on the Prep Board to drop it into the wok!", "target": "board" },
-				{ "id": &"pp_cook_flip", "title": "Step 5: Fry & Flip Pinaypay", "body": "Wait for one side to brown, then right-click to flip Pinaypay until both sides are golden.", "target": "item" },
+				{ "id": &"pp_cook", "title": "Step 5: Wait Until Golden", "body": "Let the Pinaypay fry until golden (no flipping needed!).", "target": "item" },
 				{ "id": &"pp_to_board", "title": "Step 6: Scoop to Prep Board", "body": "Scoop the cooked Pinaypay out of the wok onto the Prep Board.", "target": "board" },
 				{ "id": &"pp_sugar", "title": "Step 7: Coat Cooked Pinaypay with Sugar", "body": "Drag the cooked Pinaypay onto the Sugar Bowl to coat it with sugar.", "target": "sugar" },
 				{ "id": &"pp_bag", "title": "Step 8: Pack in Small Paper Bag", "body": "Drag the sugared Pinaypay into the Small Paper Bag!", "target": "bag" },
@@ -265,7 +265,7 @@ func _process(delta: float) -> void:
 
 	var sid := _current_step_id()
 	match sid:
-		&"cook_flip", &"pp_cook_flip":
+		&"cook_flip":
 			if not _check_single_tracked():
 				return
 			if not _flipped_once and absf(_tracked_item.rotation) > 1.2:
@@ -294,7 +294,7 @@ func _process(delta: float) -> void:
 		&"turon_drop", &"pp_drop":
 			if _check_single_tracked() and not _tracked_item.is_on_board:
 				_apply_step(_step_index + 1)
-		&"turon_cook":
+		&"turon_cook", &"pp_cook":
 			if _check_single_tracked() and _tracked_item.doneness == FriedItem.Doneness.COOKED:
 				_apply_step(_step_index + 1)
 		&"turon_bag":

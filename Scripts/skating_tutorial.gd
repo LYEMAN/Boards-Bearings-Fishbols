@@ -25,7 +25,7 @@ const SFX_DELIVERY_SUCCESS: AudioStream = preload("res://Sounds/Combo/delivery_s
 @export var player_path: NodePath = ^"Node2D/CharacterBody2D"
 @export var ground_y: float = 93.0
 @export var delivery_reach := Vector2(55.0, 175.0)
-@export var pesos_per_point: float = 0.05
+@export var pesos_per_point: float = 0.035
 @export var pixels_per_meter: float = 50.0
 ## Distance (px) the player must push left and right during the Pushing Tutorial.
 @export var required_push_distance: float = 110.0
@@ -72,7 +72,7 @@ func _ready() -> void:
 
 	_hud = SkatingHUD.new()
 	add_child(_hud)
-	_hud.set_bottom_hint("Esc: Free Cursor")
+	_hud.set_bottom_hint("Alt: Free Cursor")
 	_build_tutorial_ui()
 
 	_delivery_sfx = AudioStreamPlayer.new()
@@ -101,13 +101,13 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _in_dialogue or stage == Stage.COMPLETE:
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ALT:
 		_cursor_freed = not _cursor_freed
 		if player:
 			player.stick_input_enabled = not _cursor_freed
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _cursor_freed else Input.MOUSE_MODE_CAPTURED
 		if _cursor_freed and _hud:
-			_hud.show_toast("Cursor freed - click skatepark or press Esc to lock back to Trick Stick", Color("ffd166"))
+			_hud.show_toast("Cursor freed - click skatepark or press Alt to lock back to Trick Stick", Color("ffd166"))
 		get_viewport().set_input_as_handled()
 	elif _cursor_freed and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_cursor_freed = false

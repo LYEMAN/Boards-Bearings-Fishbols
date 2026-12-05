@@ -41,10 +41,6 @@ theme_override_font_sizes/font_size = 36
 text = "Day 3 | 03:00"
 vertical_alignment = 1
 
-[node name="ResetParkButton" type="Button" parent="SceneSwitcher/HBoxContainer" unique_id=824271621]
-layout_mode = 2
-focus_mode = 0
-text = "New Day (Reset Skatepark)"
 
 [node name="DayTimer" type="Timer" parent="." unique_id=1664781448]
 wait_time = 10.0
@@ -60,6 +56,5 @@ visible = false
 
 [connection signal="pressed" from="SceneSwitcher/HBoxContainer/CookingButton" to="." method="_on_cooking_button_pressed"]
 [connection signal="pressed" from="SceneSwitcher/HBoxContainer/SkatingButton" to="." method="_on_skating_button_pressed"]
-[connection signal="pressed" from="SceneSwitcher/HBoxContainer/ResetParkButton" to="." method="_on_reset_park_button_pressed"]
 [connection signal="timeout" from="DayTimer" to="." method="_on_day_timer_timeout"]
 [connection signal="resume_requested" from="PauseLayer/PauseMenu" to="." method="_on_pause_menu_resume_requested"]
