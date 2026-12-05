@@ -33,10 +33,6 @@ runtime/balloon_path="res://Resources/dialogue/balloon.tscn"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
-[dotnet]
-
-project/assembly_name="Boards- Bearings & Fishbols"
-
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg")

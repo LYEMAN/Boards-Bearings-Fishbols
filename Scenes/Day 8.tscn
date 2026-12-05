@@ -1,4 +1,4 @@
-[gd_scene format=3]
+﻿[gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://5cycyctennxs" path="res://Scripts/day_1.gd" id="1_day1"]
 [ext_resource type="PackedScene" uid="uid://dq4scbu6trnvl" path="res://Scenes/cooking.tscn" id="2_cooking"]

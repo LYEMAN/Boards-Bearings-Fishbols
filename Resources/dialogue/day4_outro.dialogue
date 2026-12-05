@@ -1,4 +1,5 @@
 ~ start 
+do BackgroundManager.show_bg("bg_1", 0.4)
 
 You: The park feels eerily empty, despite a few stragglers still in the park. Devoid of Emi and Miguel, you pack early, and get ready to leave. 
 

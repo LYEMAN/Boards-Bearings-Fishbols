@@ -353,8 +353,7 @@ func get_day_outro_scene_path(target_day: int = -1) -> String:
 
 
 func switch_day_scene() -> void:
-	var intro_path: String = get_day_intro_scene_path()
-	if ResourceLoader.exists(intro_path):
-		get_tree().change_scene_to_file(intro_path)
+	if day <= 0:
+		get_tree().change_scene_to_file(DAY_0_SCENE)
 	else:
 		get_tree().change_scene_to_file(get_day_scene_path())
