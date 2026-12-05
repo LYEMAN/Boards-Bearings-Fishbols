@@ -25,7 +25,7 @@ const SFX_DELIVERY_SUCCESS: AudioStream = preload("res://Sounds/Combo/delivery_s
 @export var player_path: NodePath = ^"Node2D/CharacterBody2D"
 @export var ground_y: float = 93.0
 @export var delivery_reach := Vector2(55.0, 175.0)
-@export var pesos_per_point: float = 0.05
+@export var pesos_per_point: float = 0.035
 @export var pixels_per_meter: float = 50.0
 ## Distance (px) the player must push left and right during the Pushing Tutorial.
 @export var required_push_distance: float = 110.0

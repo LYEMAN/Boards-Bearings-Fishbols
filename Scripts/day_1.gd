@@ -19,7 +19,6 @@ const UPGRADE_SCENE_PATH := "res://Scenes/upgrade_screen.tscn"
 @onready var day_timer_label: Label = $SceneSwitcher/HBoxContainer/DayTimerLabel
 @onready var pause_layer: CanvasLayer = $PauseLayer
 @onready var pause_menu: Control = $PauseLayer/PauseMenu
-@onready var reset_park_button: Button = $SceneSwitcher/HBoxContainer/ResetParkButton
 
 var current_day: int = 1
 
@@ -41,8 +40,6 @@ func _ready() -> void:
 	current_day = day_number if day_number > 0 else maxi(PlayerData.day, 1)
 	if skating and current_day > 1:
 		skating.regenerate_park(current_day, false)
-
-	_update_day_button_text()
 	show_scene(cooking)
 	_update_timer_label()
 
@@ -130,23 +127,6 @@ func _on_skating_button_pressed() -> void:
 func _on_pause_menu_resume_requested() -> void:
 	_set_paused(false)
 
-
-func _on_reset_park_button_pressed() -> void:
-	current_day += 1
-	_update_day_button_text()
-	if skating:
-		skating.regenerate_park(current_day, true)
-	if cooking.visible and cooking_hud:
-		cooking_hud.show_toast("Day %d: New skatepark layout generated!" % current_day, Color("ffd166"))
-
-
-func _update_day_button_text() -> void:
-	if reset_park_button:
-		reset_park_button.text = "New Day: Reset Park (Day %d)" % current_day
-
-func _on_tutorial_button_pressed() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().change_scene_to_file("res://Scenes/skating_tutorial.tscn")
 
 func _on_day_timer_timeout() -> void:
 	_set_paused(false)

@@ -26,7 +26,7 @@ extends Node2D
 ## How close the skater must get to hand over the bag (x: horizontal, y: height above the NPC's feet).
 @export var delivery_reach := Vector2(55.0, 175.0)
 ## Pesos earned per trick point.
-@export var pesos_per_point: float = 0.05
+@export var pesos_per_point: float = 0.035
 ## Pixels per "meter" for the distance readout in the HUD.
 @export var pixels_per_meter: float = 50.0
 
@@ -173,7 +173,7 @@ func _physics_process(_delta: float) -> void:
 					_deliver(order)
 				else:
 					npc.say_throttled("Wala pa man akong order! (My food isn't ready yet!)")
-	_update_deliveries_text()
+	_update_customer_navigators()
 
 
 # ---------------------------------------------------------------- procedural generation
@@ -387,24 +387,35 @@ func _refresh_pool() -> void:
 		_hud.set_pool(roundi(tip_pool), _carrying())
 
 
-func _update_deliveries_text() -> void:
-	var lines := PackedStringArray()
+func _update_customer_navigators() -> void:
+	if _hud == null:
+		return
+	var entries: Array[Dictionary] = []
+	var vp := get_viewport()
+	var vp_size: Vector2 = vp.get_visible_rect().size
+	var canvas_xform: Transform2D = vp.get_canvas_transform()
 	var player_x: float = player.global_position.x if player else global_position.x
+
 	for order in _npcs:
 		var npc: DeliveryNPC = _npcs[order]
-		if not is_instance_valid(npc) or npc.mode != DeliveryNPC.Mode.WAITING:
+		if not is_instance_valid(npc) or npc.mode != DeliveryNPC.Mode.WAITING or order.state != Order.State.READY:
 			continue
-		var dx: float = npc.global_position.x - player_x
-		var arrow := "<-" if dx < 0.0 else "->"
-		var elev := " (UP)" if npc.position.y < ground_y - 30.0 else ""
-		var status := "READY" if order.state == Order.State.READY else "cooking"
-		lines.append("#%d %s  [%s]  %s %dm%s  %ds" % [
-			order.id, order.customer_name, status, arrow,
-			roundi(absf(dx) / pixels_per_meter), elev, ceili(order.delivery_time_left)])
-	if lines.is_empty():
-		_hud.set_deliveries("No one waiting.\nAccept orders at the stall!")
-	else:
-		_hud.set_deliveries("\n".join(lines))
+		var screen_pos: Vector2 = canvas_xform * npc.global_position
+		if vp_size.x > 0.0:
+			if screen_pos.x >= 0.0 and screen_pos.x <= vp_size.x:
+				continue
+			entries.append({
+				"order": order,
+				"is_left": screen_pos.x < 0.0,
+				"screen_y": screen_pos.y,
+			})
+		else:
+			entries.append({
+				"order": order,
+				"is_left": npc.global_position.x < player_x,
+				"screen_y": 240.0,
+			})
+	_hud.update_customer_navigators(entries)
 
 
 func _on_gesture_matched(trick_name: String, stroke_points: PackedVector2Array) -> void:
