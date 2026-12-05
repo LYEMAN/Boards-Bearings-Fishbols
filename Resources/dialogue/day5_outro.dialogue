@@ -1,0 +1,65 @@
+~ start 
+do BackgroundManager.show_bg("bg_1", 0.4)
+
+You: Somehow, you don’t feel as tired as you usually do. In spite of delivering, cooking, and talking to customers all day, you feel surprisingly full of energy. Maybe you are getting used to this. 
+
+You: A familiar black-haired girl approaches the booth. She looks slightly more stone-faced than usual.  
+
+do BackgroundManager.show_bg("bg_4", 0.4) 
+
+Emi: Hey AJ. I just wanted to ask, where did Jay go off to? You did say he was dealing with family issues, and I know how tricky that can be for him, but he always tells us what’s going on with him. This isn’t like him.  [#emotion=eyebrow]  
+
+You: All your confident energy falls through a pit in your stomach. This is the price of your facade.  
+
+You: This is it. You aren’t weaseling yourself out of this. 
+
+AJ: Listen Emi. I need to be honest with you.  
+
+Emi: … ?   [#emotion=eyebrow]   
+
+AJ: Jay…  
+
+AJ: Jay passed away last month. 
+
+do DialogueSoundPlayer.stop_music() 
+
+Emi: Huh? [#emotion=eyebrow]   
+
+Emi: This is a really bad joke, AJ. [#emotion=eyebrow]    
+
+AJ: I'm so sorry Emi, I should have been honest with you from the start. I just -  
+
+Emi: Just what, huh?! You just wanted to play pretend?! Live the life of your dead cousin so we wouldn’t find out?  [#emotion=eyebrow]
+
+do set_portraits_visible(false) 
+
+do BackgroundManager.show_bg("bg_2", 0.4)  
+
+Emi: Then what?! What's your end-game with this? Were you just going to play with our feelings until we forgot about Jay? You are sick. 
+
+You: The pit in your stomach has turned into a chasm. You tremble slightly, moisture accumulating on your palms.   
+
+You: Outside, you hear a clattering. Someone tall and lanky stumbles into the stall. Tears stream down his face. 
+
+do BackgroundManager.show_bg("bg_3", 0.4)  
+
+You: He pushes past the bereaved girl, stopping only inches away from your face. 
+
+Miguel: What the hell is wrong with you AJ?! And here I thought you were a decent person! 
+
+AJ: Listen guys, please. I never got the chance to really understand who my cousin was, after I left for college. After he was estranged from our family because he wanted to be true to himself. He was estranged because he wanted to be himself. I was expected to not talk to him. Not even dare text him.
+
+do BackgroundManager.show_bg("bg_4", 0.4) 
+
+AJ: He was my closest friend, then suddenly, I had to cut him out of my life, or I wouldn’t have a future at all. I had to cut off the one person I was closest to, and I didn’t even get to say goodbye properly!
+
+You: You are shaking now. A cold sweat beads on your forehead.  
+
+AJ: Please, please... I know what I did was wrong. But I... I dont know... How was I supposed know that this would happen, when all I wanted to do was close his shop. To finally find closure, to find a goodbye of some sort. 
+
+You: The two are crying silently. Staring at you. They look at each other, then leave.  
+
+You: You slide against the wall, and slowly crumple to the ground. Tears muddle your vision. 
+
+
+=> END

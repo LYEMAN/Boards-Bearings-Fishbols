@@ -1,0 +1,23 @@
+~ start  
+do DialogueSoundPlayer.stop_music() 
+do BackgroundManager.show_bg("bg_1", 0.4) 
+
+You: The exhaustion is hitting doubly as hard today. Your head pulses with pain. You lean against a storage cabinet to regain your breath.  
+
+You: As you do, a shoebox falls from above and hits you in the center of your head. You curse quietly, and grab the opened shoe box from the floor. 
+
+You: A small package spills out from the box. It seems to be a clumsily wrapped plastic bottle, with techni-color tape tightly encasing it. You rip the plastic open, and see a note inside. 
+
+You: Your heart skips a beat, and you slowly unfold the note. In the recognizable, messy scrawl, is a note from Jay. It reads: 
+
+do DialogueSoundPlayer.start_music() 
+
+Jay: Musta, AJ. I know you must hate me right now, leaving you with all my messes. I'm sorry, I know you are dealing with a lot now. I know I was selfish, and I hope you’ll forgive me. 
+
+You: You feel a tear slide down your cheek, and you see it hit the paper. The note continues: 
+
+Jay:  But know this, In every moment you were gone, I knew we would always find each other again, one way or another. Thank you for always supporting me, no matter how dumb my decisions were. Thank you for understanding why I had to change, and thank you for helping me live as my true self.  Padayon, Gaw. I hope i get to see you soon. 
+
+You: You quietly mutter to yourself: “I miss you Jay.”
+
+=> END

@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://btgre26tairhi"]
+
+[ext_resource type="Script" uid="uid://bmofuhbvxwtm3" path="res://Scripts/day_cutscene.gd" id="1_cutscene"]
+[ext_resource type="Texture2D" uid="uid://c8ye2jojtcm2f" path="res://Assets/intro_bg.png" id="2_alxvg"]
+[ext_resource type="Texture2D" uid="uid://d3vqvulfu7wlv" path="res://Assets/kananan_bg.png" id="3_kananan"]
+[ext_resource type="Texture2D" uid="uid://h6qncurh2adf" path="res://Assets/intro_bg_2.png" id="4_uxd85"]
+
+[node name="Day1Intro" type="Node2D" unique_id=828471954]
+script = ExtResource("1_cutscene")
+dialogue_path = "res://Resources/dialogue/intro.dialogue"
+next_scene_path = "res://Scenes/skating_tutorial.tscn"
+
+[node name="Backgrounds" type="Node2D" parent="." unique_id=64868204]
+
+[node name="bg_1" type="TextureRect" parent="Backgrounds" unique_id=856173662]
+offset_right = 1152.0
+offset_bottom = 648.0
+texture = ExtResource("2_alxvg")
+expand_mode = 1
+
+[node name="bg_2" type="TextureRect" parent="Backgrounds" unique_id=477655584]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+texture = ExtResource("3_kananan")
+expand_mode = 1
+
+[node name="bg_3" type="TextureRect" parent="Backgrounds" unique_id=901073966]
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("4_uxd85")

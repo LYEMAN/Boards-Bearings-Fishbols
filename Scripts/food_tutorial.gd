@@ -108,7 +108,7 @@ func _build_steps_for_day(day: int) -> Array[Dictionary]:
 				{ "id": &"pp_cut", "title": "Step 2: Cut into Fan Shape", "body": "Click the Scissors on the table (or press 2) and click Pinaypay on the Prep Board to cut it into a fan.", "target": "board" },
 				{ "id": &"pp_batter", "title": "Step 3: Dip in Batter", "body": "Click the Scooper on the table (or press 1) and drag the fan-cut Pinaypay onto the Batter Bowl.", "target": "batter" },
 				{ "id": &"pp_drop", "title": "Step 4: Fry Pinaypay", "body": "Click the battered Pinaypay on the Prep Board to drop it into the wok!", "target": "board" },
-				{ "id": &"pp_cook_flip", "title": "Step 5: Fry & Flip Pinaypay", "body": "Wait for one side to brown, then right-click to flip Pinaypay until both sides are golden.", "target": "item" },
+				{ "id": &"pp_cook", "title": "Step 5: Wait Until Golden", "body": "Let the Pinaypay fry until golden (no flipping needed!).", "target": "item" },
 				{ "id": &"pp_to_board", "title": "Step 6: Scoop to Prep Board", "body": "Scoop the cooked Pinaypay out of the wok onto the Prep Board.", "target": "board" },
 				{ "id": &"pp_sugar", "title": "Step 7: Coat Cooked Pinaypay with Sugar", "body": "Drag the cooked Pinaypay onto the Sugar Bowl to coat it with sugar.", "target": "sugar" },
 				{ "id": &"pp_bag", "title": "Step 8: Pack in Small Paper Bag", "body": "Drag the sugared Pinaypay into the Small Paper Bag!", "target": "bag" },
@@ -118,7 +118,7 @@ func _build_steps_for_day(day: int) -> Array[Dictionary]:
 
 
 func _build_ui() -> void:
-	layer = 20
+	layer = 15
 
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -219,10 +219,44 @@ func _on_item_spawned(item: FriedItem) -> void:
 		_tracked_item = item
 		_apply_step(_step_index + 1)
 	elif sid == &"spawn_banana_cue_2" and item.food and item.food.id == &"banana_cue":
+		_tracked_items.assign(_tracked_items.filter(func(it: FriedItem): return is_instance_valid(it)))
 		_tracked_items.append(item)
 		_body_label.text = "Click the Banana Cue container to place 2 bananas on the Prep Board (%d / 2)." % mini(_tracked_items.size(), 2)
 		if _tracked_items.size() >= 2:
 			_apply_step(_step_index + 1)
+
+
+func _reset_to_spawn(reason: String) -> void:
+	_tracked_item = null
+	_tracked_items.clear()
+	_flipped_once = false
+	_apply_step(0)
+	if not _steps.is_empty():
+		_body_label.text = "%s %s" % [reason, _steps[0].get("body", "")]
+
+
+func _check_single_tracked() -> bool:
+	if not is_instance_valid(_tracked_item):
+		_reset_to_spawn("Item was trashed or lost!")
+		return false
+	if _tracked_item.doneness == FriedItem.Doneness.BURNT:
+		_reset_to_spawn("Oops, it burnt!")
+		return false
+	return true
+
+
+func _check_multi_tracked() -> bool:
+	if _tracked_items.size() < 2:
+		_reset_to_spawn("An item was trashed or lost!")
+		return false
+	for it in _tracked_items:
+		if not is_instance_valid(it):
+			_reset_to_spawn("An item was trashed or lost!")
+			return false
+		if it.doneness == FriedItem.Doneness.BURNT:
+			_reset_to_spawn("Oops, one burnt!")
+			return false
+	return true
 
 
 func _process(delta: float) -> void:
@@ -231,8 +265,8 @@ func _process(delta: float) -> void:
 
 	var sid := _current_step_id()
 	match sid:
-		&"cook_flip", &"pp_cook_flip":
-			if not is_instance_valid(_tracked_item):
+		&"cook_flip":
+			if not _check_single_tracked():
 				return
 			if not _flipped_once and absf(_tracked_item.rotation) > 1.2:
 				_flipped_once = true
@@ -241,53 +275,61 @@ func _process(delta: float) -> void:
 			elif _tracked_item.get_side_doneness(FriedItem.SIDE_B) != FriedItem.Doneness.RAW and not _flipped_once:
 				_body_label.text = "One side is golden! Right-click now to flip it."
 		&"to_board", &"pp_to_board":
-			if is_instance_valid(_tracked_item) and _tracked_item.is_on_board:
+			if _check_single_tracked() and _tracked_item.is_on_board:
 				_apply_step(_step_index + 1)
 		&"cut_tempura":
-			if is_instance_valid(_tracked_item) and _tracked_item.is_cut_piece:
+			if _check_single_tracked() and _tracked_item.is_cut_piece:
 				_apply_step(_step_index + 1)
 		&"pack_cup":
 			if _cup and _cup.count(&"tempura") >= 1:
 				_apply_step(_step_index + 1)
+			else:
+				_check_single_tracked()
 		&"turon_sugar", &"pp_sugar":
-			if is_instance_valid(_tracked_item) and _tracked_item.has_sugar:
+			if _check_single_tracked() and _tracked_item.has_sugar:
 				_apply_step(_step_index + 1)
 		&"turon_wrap":
-			if is_instance_valid(_tracked_item) and _tracked_item.is_wrapped:
+			if _check_single_tracked() and _tracked_item.is_wrapped:
 				_apply_step(_step_index + 1)
 		&"turon_drop", &"pp_drop":
-			if is_instance_valid(_tracked_item) and not _tracked_item.is_on_board:
+			if _check_single_tracked() and not _tracked_item.is_on_board:
 				_apply_step(_step_index + 1)
-		&"turon_cook":
-			if is_instance_valid(_tracked_item) and _tracked_item.doneness == FriedItem.Doneness.COOKED:
+		&"turon_cook", &"pp_cook":
+			if _check_single_tracked() and _tracked_item.doneness == FriedItem.Doneness.COOKED:
 				_apply_step(_step_index + 1)
 		&"turon_bag":
 			if _bag and _bag.count(&"turon") >= 1:
 				_apply_step(_step_index + 1)
+			else:
+				_check_single_tracked()
 		&"pp_cut":
-			if is_instance_valid(_tracked_item) and _tracked_item.is_fan_cut:
+			if _check_single_tracked() and _tracked_item.is_fan_cut:
 				_apply_step(_step_index + 1)
 		&"pp_batter":
-			if is_instance_valid(_tracked_item) and _tracked_item.has_batter:
+			if _check_single_tracked() and _tracked_item.has_batter:
 				_apply_step(_step_index + 1)
 		&"pp_bag":
 			if _bag and _bag.count(&"pinaypay") >= 1:
 				_apply_step(_step_index + 1)
+			else:
+				_check_single_tracked()
 		&"bc_sugar_2":
-			if _all_tracked(func(it: FriedItem): return it.has_sugar):
+			if _check_multi_tracked() and _all_tracked(func(it: FriedItem): return it.has_sugar):
 				_apply_step(_step_index + 1)
 		&"bc_drop_2":
-			if _all_tracked(func(it: FriedItem): return not it.is_on_board):
+			if _check_multi_tracked() and _all_tracked(func(it: FriedItem): return not it.is_on_board):
 				_apply_step(_step_index + 1)
 		&"bc_cook_2":
-			if _all_tracked(func(it: FriedItem): return it.doneness == FriedItem.Doneness.COOKED):
+			if _check_multi_tracked() and _all_tracked(func(it: FriedItem): return it.doneness == FriedItem.Doneness.COOKED):
 				_apply_step(_step_index + 1)
 		&"bc_to_board_2":
-			if _all_tracked(func(it: FriedItem): return it.is_on_board):
+			if _check_multi_tracked() and _all_tracked(func(it: FriedItem): return it.is_on_board):
 				_apply_step(_step_index + 1)
 		&"bc_skewer":
 			if _skewers and _skewers.count(&"banana_cue") >= 1:
 				_apply_step(_step_index + 1)
+			else:
+				_check_multi_tracked()
 
 
 func _all_tracked(pred: Callable) -> bool:
@@ -323,17 +365,35 @@ func _update_pointer() -> void:
 				else:
 					show_arrow = false
 			"board":
-				target_world = _board.global_position + Vector2(0, -140)
+				if _board:
+					target_world = _board.global_position + Vector2(0, -140)
+				else:
+					show_arrow = false
 			"cup":
-				target_world = _cup.global_position + Vector2(0, -190) if _cup else Vector2.ZERO
+				if _cup:
+					target_world = _cup.global_position + Vector2(0, -190)
+				else:
+					show_arrow = false
 			"bag":
-				target_world = _bag.global_position + Vector2(0, -190) if _bag else Vector2.ZERO
+				if _bag:
+					target_world = _bag.global_position + Vector2(0, -190)
+				else:
+					show_arrow = false
 			"batter":
-				target_world = _batter.global_position + Vector2(0, -130) if _batter else Vector2.ZERO
+				if _batter:
+					target_world = _batter.global_position + Vector2(0, -130)
+				else:
+					show_arrow = false
 			"sugar":
-				target_world = _sugar.global_position + Vector2(0, -130) if _sugar else Vector2.ZERO
+				if _sugar:
+					target_world = _sugar.global_position + Vector2(0, -130)
+				else:
+					show_arrow = false
 			"lumpia":
-				target_world = _lumpia_board.global_position + Vector2(0, -110) if _lumpia_board else Vector2.ZERO
+				if _lumpia_board:
+					target_world = _lumpia_board.global_position + Vector2(0, -110)
+				else:
+					show_arrow = false
 			_:
 				show_arrow = false
 

@@ -8,6 +8,7 @@ extends Node2D
 enum Mode { WAITING, HAPPY, UPSET, LEAVING }
 
 @export var body_height: float = 90.0
+@export var sprite_y_offset: float = 4.5
 @export var font_size: int = 24
 @export var walk_speed: float = 160.0
 
@@ -33,6 +34,7 @@ func setup(new_order: Order, feet_position: Vector2) -> void:
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if order == null:
 		return
 	_build_ui()
@@ -214,20 +216,28 @@ func _draw() -> void:
 			if order and order.state == Order.State.READY:
 				# Waving for the skater.
 				arm_raise = 0.5 + 0.5 * sin(_time * 8.0)
-	var shirt: Color = order.customer_color if order else Color.SKY_BLUE
-	# Legs
-	draw_line(Vector2(-6, -h * 0.38 + bob), Vector2(-6 + leg_swing, 0), Color("2e3a59"), 7)
-	draw_line(Vector2(6, -h * 0.38 + bob), Vector2(6 - leg_swing, 0), Color("2e3a59"), 7)
-	# Torso
-	draw_rect(Rect2(-15, -h * 0.75 + bob, 30, h * 0.4), shirt)
-	# Arms (right arm waves when the bag is ready)
-	draw_line(Vector2(-15, -h * 0.72 + bob), Vector2(-20, -h * 0.45 + bob), shirt.darkened(0.2), 6)
-	var hand := Vector2(20, -h * 0.45 + bob).lerp(Vector2(24, -h * 1.0 + bob), arm_raise)
-	draw_line(Vector2(15, -h * 0.72 + bob), hand, shirt.darkened(0.2), 6)
-	# Head
-	draw_circle(Vector2(0, -h * 0.87 + bob), h * 0.13, skin_color)
-	draw_circle(Vector2(-4, -h * 0.88 + bob), 1.5, Color.BLACK)
-	draw_circle(Vector2(4, -h * 0.88 + bob), 1.5, Color.BLACK)
+
+	var tex: Texture2D = order.customer_texture if (order and order.customer_texture) else null
+	if tex:
+		var tex_size: Vector2 = tex.get_size()
+		var scale_f: float = h / maxf(1.0, tex_size.y)
+		var draw_size: Vector2 = tex_size * scale_f
+		draw_texture_rect(tex, Rect2(-draw_size.x * 0.5, -draw_size.y + bob + sprite_y_offset, draw_size.x, draw_size.y), false)
+	else:
+		var shirt: Color = order.customer_color if order else Color.SKY_BLUE
+		# Legs
+		draw_line(Vector2(-6, -h * 0.38 + bob), Vector2(-6 + leg_swing, 0), Color("2e3a59"), 7)
+		draw_line(Vector2(6, -h * 0.38 + bob), Vector2(6 - leg_swing, 0), Color("2e3a59"), 7)
+		# Torso
+		draw_rect(Rect2(-15, -h * 0.75 + bob, 30, h * 0.4), shirt)
+		# Arms (right arm waves when the bag is ready)
+		draw_line(Vector2(-15, -h * 0.72 + bob), Vector2(-20, -h * 0.45 + bob), shirt.darkened(0.2), 6)
+		var hand := Vector2(20, -h * 0.45 + bob).lerp(Vector2(24, -h * 1.0 + bob), arm_raise)
+		draw_line(Vector2(15, -h * 0.72 + bob), hand, shirt.darkened(0.2), 6)
+		# Head
+		draw_circle(Vector2(0, -h * 0.87 + bob), h * 0.13, skin_color)
+		draw_circle(Vector2(-4, -h * 0.88 + bob), 1.5, Color.BLACK)
+		draw_circle(Vector2(4, -h * 0.88 + bob), 1.5, Color.BLACK)
 	# Bouncing "deliver here" arrow above the info box
 	if mode == Mode.WAITING and order and order.state == Order.State.READY:
 		var top: float = _ui_box.position.y if _ui_box else -h - 70.0

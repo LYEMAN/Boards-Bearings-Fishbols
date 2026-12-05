@@ -7,6 +7,20 @@ extends CanvasLayer
 ##     and minimal Tab / Esc controls underneath.
 
 const COMBO_FONT: Font = preload("res://Fonts/Bangers-Regular.ttf")
+const LEFT_NAVIGATORS: Array[Texture2D] = [
+	preload("res://Assets/customers/left_navigator1.png"),
+	preload("res://Assets/customers/left_navigator2.png"),
+	preload("res://Assets/customers/left_navigator3.png"),
+	preload("res://Assets/customers/left_navigator4.png"),
+	preload("res://Assets/customers/left_navigator5.png"),
+]
+const RIGHT_NAVIGATORS: Array[Texture2D] = [
+	preload("res://Assets/customers/right_navigator1.png"),
+	preload("res://Assets/customers/right_navigator2.png"),
+	preload("res://Assets/customers/right_navigator3.png"),
+	preload("res://Assets/customers/right_navigator4.png"),
+	preload("res://Assets/customers/right_navigator5.png"),
+]
 
 const TIER_COLORS := {
 	"": Color.WHITE,
@@ -22,11 +36,12 @@ var stick_ui: TrickStickUI
 
 var _money_label: Label
 var _pool_label: Label
-var _deliveries_label: Label
 var _toast: Label
 var _toast_tween: Tween
 var _tier_badge: _TierPopBadge
 var _hint_label: Label
+var _nav_layer: Control
+var _nav_markers: Dictionary = {}  # order.id -> Control
 
 
 func _ready() -> void:
@@ -35,7 +50,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	# Top right: money, tips, deliveries.
+	# Top right: money and banked tips.
 	var panel := _panel(root)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	panel.offset_top = 6
@@ -48,9 +63,12 @@ func _ready() -> void:
 	vbox.add_child(_money_label)
 	_pool_label = _label("", 15, Color("8cff8c"))
 	vbox.add_child(_pool_label)
-	vbox.add_child(_label("Deliveries", 16, Color("ffd166")))
-	_deliveries_label = _label("", 13)
-	vbox.add_child(_deliveries_label)
+
+	# Edge-of-screen customer delivery navigators.
+	_nav_layer = Control.new()
+	_nav_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_nav_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_nav_layer)
 
 	# Top center: toast notifications only (no combo clutter!).
 	_toast = _label("", 20)
@@ -89,8 +107,8 @@ func _ready() -> void:
 	_tier_badge.offset_bottom = stick_center_offset_y + badge_size.y * 0.5
 	_tier_badge.setup_base_y(_tier_badge.offset_top, _tier_badge.offset_bottom)
 
-	# Bottom-left underneath Trick Stick: minimal Tab / Esc hint only.
-	_hint_label = _label("Tab: Kitchen / Skatepark   |   Esc: Free Cursor", 13, Color(1, 1, 1, 0.78))
+	# Bottom-left underneath Trick Stick: minimal Tab / Alt hint only.
+	_hint_label = _label("Tab: Kitchen / Skatepark   |   Alt: Free Cursor", 13, Color(1, 1, 1, 0.78))
 	_hint_label.anchor_left = 0.0
 	_hint_label.anchor_right = 0.0
 	_hint_label.anchor_top = 1.0
@@ -121,8 +139,95 @@ func set_pool(pesos: int, carrying: bool) -> void:
 		_pool_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))
 
 
-func set_deliveries(text: String) -> void:
-	_deliveries_label.text = text
+func set_deliveries(_text: String) -> void:
+	pass
+
+
+func update_customer_navigators(entries: Array[Dictionary]) -> void:
+	if _nav_layer == null:
+		return
+	var vp_size := get_viewport().get_visible_rect().size
+	var nav_size := Vector2(88.0, 88.0)
+	var active_ids: Dictionary = {}
+	var left_y_cursor: float = 110.0
+	var right_y_cursor: float = 110.0
+
+	for entry in entries:
+		var order: Order = entry["order"]
+		var is_left: bool = entry["is_left"]
+		var screen_y: float = entry["screen_y"]
+		active_ids[order.id] = true
+
+		var marker: Control = _nav_markers.get(order.id)
+		if marker == null or not is_instance_valid(marker):
+			marker = _create_nav_marker(order, nav_size)
+			_nav_layer.add_child(marker)
+			_nav_markers[order.id] = marker
+
+		var color_idx: int = posmod(order.id - 1, LEFT_NAVIGATORS.size())
+		var arrow_rect: TextureRect = marker.get_meta("arrow_rect")
+		var head_rect: TextureRect = marker.get_meta("head_rect")
+		arrow_rect.texture = LEFT_NAVIGATORS[color_idx] if is_left else RIGHT_NAVIGATORS[color_idx]
+
+		var head_size: Vector2 = head_rect.size
+		var bulb_x: float = (0.60 if is_left else 0.40) * nav_size.x
+		head_rect.position = Vector2(bulb_x - head_size.x * 0.5, nav_size.y * 0.5 - head_size.y * 0.5)
+
+		var x_pos: float = 14.0 if is_left else (vp_size.x - 14.0 - nav_size.x)
+		var max_y: float = vp_size.y - 290.0 if is_left else vp_size.y - 120.0
+		var target_y: float = clampf(screen_y - nav_size.y * 0.5, 110.0, maxf(110.0, max_y))
+		if is_left:
+			target_y = maxf(target_y, left_y_cursor)
+			left_y_cursor = target_y + nav_size.y + 8.0
+		else:
+			target_y = maxf(target_y, right_y_cursor)
+			right_y_cursor = target_y + nav_size.y + 8.0
+		marker.position = Vector2(x_pos, target_y)
+		marker.visible = true
+
+	for oid in _nav_markers.keys():
+		if not active_ids.has(oid):
+			var old_marker: Control = _nav_markers[oid]
+			_nav_markers.erase(oid)
+			if is_instance_valid(old_marker):
+				old_marker.queue_free()
+
+
+func _create_nav_marker(order: Order, nav_size: Vector2) -> Control:
+	var container := Control.new()
+	container.custom_minimum_size = nav_size
+	container.size = nav_size
+	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var arrow_rect := TextureRect.new()
+	arrow_rect.size = nav_size
+	arrow_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	arrow_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	arrow_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	arrow_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	container.add_child(arrow_rect)
+
+	var head_rect := TextureRect.new()
+	var head_size := Vector2(46.0, 46.0)
+	head_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	head_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	head_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	head_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if order and order.customer_texture:
+		var tex_size := order.customer_texture.get_size()
+		if tex_size.x >= 100.0:
+			head_size = Vector2(69.0, 69.0)
+		var atlas := AtlasTexture.new()
+		atlas.atlas = order.customer_texture
+		atlas.region = Rect2(0.0, 0.0, tex_size.x, floorf(tex_size.y * 0.46))
+		head_rect.texture = atlas
+	head_rect.custom_minimum_size = head_size
+	head_rect.size = head_size
+	container.add_child(head_rect)
+
+	container.set_meta("arrow_rect", arrow_rect)
+	container.set_meta("head_rect", head_rect)
+	return container
 
 
 func set_bottom_hint(text: String) -> void:

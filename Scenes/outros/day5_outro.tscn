@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://di8rn2r4vr03j"]
+
+[ext_resource type="Script" uid="uid://bmofuhbvxwtm3" path="res://Scripts/day_cutscene.gd" id="1_cutscene"]
+[ext_resource type="Texture2D" uid="uid://d3vqvulfu7wlv" path="res://Assets/kananan_bg.png" id="2_kananan"]
+[ext_resource type="Texture2D" uid="uid://dbjq35wm5ykw5" path="res://Assets/cryemi.png" id="3_cryemi"]
+[ext_resource type="Texture2D" uid="uid://6wi25ogv8n0v" path="res://Assets/miguelcryangrysprite.png" id="4_miguelcry"]
+
+[node name="Day5Outro" type="Node2D" unique_id=781324548]
+script = ExtResource("1_cutscene")
+day_number = 5
+is_outro = true
+next_scene_path = "res://Scenes/upgrade_screen.tscn"
+
+[node name="Backgrounds" type="Node2D" parent="." unique_id=1165090804]
+
+[node name="bg_1" type="TextureRect" parent="Backgrounds" unique_id=84212758]
+offset_right = 1152.0
+offset_bottom = 648.0
+texture = ExtResource("2_kananan")
+expand_mode = 1
+
+[node name="bg_2" type="ColorRect" parent="Backgrounds" unique_id=1814201977]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.055, 0.04, 0.12, 1)
+
+[node name="EmiCry" type="TextureRect" parent="Backgrounds/bg_2" unique_id=152007374]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 80.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_cryemi")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="bg_3" type="ColorRect" parent="Backgrounds" unique_id=247478015]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.055, 0.04, 0.12, 1)
+
+[node name="MiguelCryAngry" type="TextureRect" parent="Backgrounds/bg_3" unique_id=2051575334]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 56.0
+offset_bottom = -184.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_miguelcry")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="bg_4" type="ColorRect" parent="Backgrounds" unique_id=2035928082]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0, 0, 0, 1)

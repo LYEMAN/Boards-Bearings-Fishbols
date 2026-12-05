@@ -1,0 +1,10 @@
+~ start 
+do BackgroundManager.show_bg("bg_1", 0.4) 
+
+You: You feel a strange surge of energy today. You got a text message from Emi and Miguel saying that they could get off work early today. 
+
+You: Bolstering yourself, you stock the freezer, change the oil, and refill your vinegar dispenser. Today, you face the skate park with renewed vigor. 
+
+You: Yet deep within, you understand that something is off. You can't keep this lie up forever. 
+
+=> END

@@ -1,0 +1,17 @@
+﻿[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/day_cutscene.gd" id="1_cutscene"]
+[ext_resource type="Texture2D" uid="uid://d3vqvulfu7wlv" path="res://Assets/kananan_bg.png" id="2_kananan"]
+
+[node name="Day9Intro" type="Node2D"]
+script = ExtResource("1_cutscene")
+day_number = 9
+next_scene_path = "res://Scenes/Day 9.tscn"
+
+[node name="Backgrounds" type="Node2D" parent="."]
+
+[node name="bg_1" type="TextureRect" parent="Backgrounds"]
+offset_right = 1152.0
+offset_bottom = 648.0
+texture = ExtResource("2_kananan")
+expand_mode = 1

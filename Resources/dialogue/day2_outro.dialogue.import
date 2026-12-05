@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dbausnhjf0ual"
+path="res://.godot/imported/day2_outro.dialogue-e15464a65ef97b17ad6c1ae44bc1fb90.tres"
+
+[deps]
+
+source_file="res://Resources/dialogue/day2_outro.dialogue"
+dest_files=["res://.godot/imported/day2_outro.dialogue-e15464a65ef97b17ad6c1ae44bc1fb90.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,69 @@
+~ start  
+do BackgroundManager.show_bg("bg_1", 0.4)  
+do DialogueSoundPlayer.stop_music()  
+
+You: You pace inside the stall, nerves building. 
+
+You: You expectantly steal glances at the door, as if the reaper itself is searching for you. 
+
+You: Counting the minutes go by, you feel heavier, and heavier. 
+
+You: 5 minutes until she gets here. 
+
+You: 3 minutes... 
+
+You: Just a minute left... 
+
+You: Its 8:30 PM. The door remains closed. 
+
+You: Your pacing stops in your tracks. 
+
+AJ: Where is she? 
+
+Emi: Right here dummy. 
+
+You: You yelp, and jump a few paces back. 
+
+Emi: Heh. [#emotion=happy] 
+	
+AJ: Emi, I - 
+
+Emi: Wait AJ, me first. 
+
+AJ: ...
+
+Emi: ... [#emotion=eyebrow]
+
+Emi: What you did, it was horrible. [#emotion=eyebrow]
+
+AJ: I know, Im sorry.
+
+Emi: I dont know if I forgive you yet, and I for sure know miggy doesn't. [#emotion=eyebrow]
+	
+Emi: But... I understand what you did, and why. 
+
+You: Your stomach is twisting in ways you didnt even know was possible.
+
+Emi: Please AJ, just be honest with me. With us. [#emotion=eyebrow]  
+
+Emi: We love jay - We loved Jay just as much as you. [#emotion=eyebrow]  
+
+Emi: Please. Tell us everything.
+
+AJ: ...
+
+AJ: I will.
+
+do DialogueSoundPlayer.start_music()  
+
+do BackgroundManager.show_bg("bg_3", 0.4)  
+
+Lyceman Studios: Thank you so much for playing our game! 
+
+Lyceman Studios: We really hope you enjoyed. Kudos to you for sticking all the way to the end! 
+
+Lyceman Studios: If you ever have any questions, feel free to shoot any of us an email! (19010108@usc.edu.ph hehe) 
+
+Lyceman Studios: Well, we'll leave you to it. Thanks again for playing! 
+
+=> END

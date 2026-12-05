@@ -10,9 +10,29 @@ extends Node2D
 @export var enter_x: float = 2300.0
 @export var enabled: bool = true
 
-const NAMES := [
-	"Mang Boy", "Inday Lorna", "Dodong", "Ate Joy", "Kuya Ben", "Nong Pido", "Day Marites",
-	"Jun-jun", "Bebeng", "Toto", "Ate Cha", "Kuya Rex", "Lola Pacing", "Migs", "Bea",
+const CUSTOMER_DIR := "res://Assets/customers"
+const DEFAULT_FEMALE_TEXTURES: Array[Texture2D] = [
+	preload("res://Assets/customers/female_customer1.png"),
+	preload("res://Assets/customers/female_customer2.png"),
+	preload("res://Assets/customers/female_customer3.png"),
+	preload("res://Assets/customers/female_customer4.png"),
+	preload("res://Assets/customers/female_customer5.png"),
+	preload("res://Assets/customers/female_customer6.png"),
+	preload("res://Assets/customers/female_customer7.png"),
+]
+const DEFAULT_MALE_TEXTURES: Array[Texture2D] = [
+	preload("res://Assets/customers/male_customer1.png"),
+	preload("res://Assets/customers/male_customer2.png"),
+	preload("res://Assets/customers/male_customer3.png"),
+	preload("res://Assets/customers/male_customer4.png"),
+	preload("res://Assets/customers/male_customer5.png"),
+	preload("res://Assets/customers/male_customer6.png"),
+]
+const FEMALE_NAMES := [
+	"Margaux", "Odessa", "Vivi", "Maeve", "Sera", "Quinn", "Laurent", "Haziel", "Thalia", "Ruby", "Angela", "Aurora", "Harumi", "Zeireux", "Ootori", "Azure", "Chantal",
+]
+const MALE_NAMES := [
+	"Luciel", "Olivier", "Artemis", "Eden", "Matthieux", "Reeves", "Yves", "Wolfgang", "Escanor", "Lukas", "Gusion", "Tigreal", "Atlas", "Patalinghug", "Masuda", "Frucious", "Pocdough", "Kurei",
 ]
 const SHIRT_COLORS := [
 	Color("e63946"), Color("f4a261"), Color("2a9d8f"), Color("457b9d"), Color("8338ec"),
@@ -22,9 +42,12 @@ const SHIRT_COLORS := [
 var _spots: Array[Vector2] = []
 var _occupied: Dictionary = {}  # spot index -> Order standing there
 var _timer: float = 0.0
+var _female_textures: Array[Texture2D] = []
+var _male_textures: Array[Texture2D] = []
 
 
 func _ready() -> void:
+	_load_customer_textures()
 	for child in get_children():
 		if child is Marker2D:
 			_spots.append(child.global_position)
@@ -55,7 +78,17 @@ func spawn_customer() -> Customer:
 	if free_spot == -1:
 		return null
 
-	var order := OrderManager.create_random_order(NAMES.pick_random(), SHIRT_COLORS.pick_random())
+	var pool: Array[Dictionary] = []
+	for tex in _female_textures:
+		pool.append({ "is_female": true, "tex": tex })
+	for tex in _male_textures:
+		pool.append({ "is_female": false, "tex": tex })
+
+	var chosen: Dictionary = pool.pick_random()
+	var is_female: bool = chosen["is_female"]
+	var customer_name: String = FEMALE_NAMES.pick_random() if is_female else MALE_NAMES.pick_random()
+	var order := OrderManager.create_random_order(customer_name, SHIRT_COLORS.pick_random())
+	order.customer_texture = chosen["tex"]
 	var customer: Customer = customer_scene.instantiate()
 	customer.setup(order, Vector2(enter_x, _spots[free_spot].y), _spots[free_spot])
 	_occupied[free_spot] = order
@@ -71,3 +104,29 @@ func _free_spot_of(order: Order) -> void:
 	for i in _occupied.keys():
 		if _occupied[i] == order:
 			_occupied.erase(i)
+
+
+func _load_customer_textures() -> void:
+	_female_textures.clear()
+	_male_textures.clear()
+	var dir := DirAccess.open(CUSTOMER_DIR)
+	if dir:
+		dir.list_dir_begin()
+		var fname := dir.get_next()
+		while fname != "":
+			if not dir.current_is_dir() and fname.get_extension().to_lower() == "png":
+				var path := CUSTOMER_DIR.path_join(fname)
+				if ResourceLoader.exists(path):
+					var tex := load(path)
+					if tex is Texture2D:
+						var lower := fname.to_lower()
+						if lower.begins_with("female"):
+							_female_textures.append(tex)
+						elif lower.begins_with("male"):
+							_male_textures.append(tex)
+			fname = dir.get_next()
+		dir.list_dir_end()
+	if _female_textures.is_empty():
+		_female_textures = DEFAULT_FEMALE_TEXTURES.duplicate()
+	if _male_textures.is_empty():
+		_male_textures = DEFAULT_MALE_TEXTURES.duplicate()

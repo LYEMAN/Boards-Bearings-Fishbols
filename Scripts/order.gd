@@ -8,6 +8,7 @@ const STATE_NAMES := ["Waiting", "Cooking", "Ready for delivery", "Delivered", "
 var id: int = 0
 var customer_name: String = ""
 var customer_color: Color = Color.WHITE
+var customer_texture: Texture2D
 ## food id (StringName) -> quantity
 var items: Dictionary = {}
 var state: State = State.PENDING

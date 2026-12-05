@@ -388,6 +388,13 @@ func _physics_process(delta: float):
 			0.0,
 			drag * delta
 		)
+	elif absf(velocity.x) > max_speed:
+		# Smoothly decay excess rail-grind speed back down to max_speed on flat ground.
+		velocity.x = move_toward(
+			velocity.x,
+			signf(velocity.x) * max_speed,
+			rolling_resistance * delta
+		)
 
 	# PUSH: holding A / D kicks the board along in that direction (one kick every push_interval).
 	if direction != 0.0 and bail_timer <= 0.0 and not preparing:
@@ -591,8 +598,8 @@ func _trigger_bump(normal_x: float) -> void:
 	_jump_counted = true
 	trick_label.text = ""
 
-	# Separate from the obstacle and rebound backward so the skater has room to push & ollie over it.
-	global_position.x += push_dir * bump_separation
+	# Separate from the obstacle safely (respecting neighboring colliders) and rebound backward.
+	move_and_collide(Vector2(push_dir * bump_separation, 0.0))
 	velocity.x = push_dir * bump_knockback_speed
 	velocity.y = -bump_hop_force
 	if _bump_sfx:

@@ -1,4 +1,4 @@
-extends CanvasLayer
+﻿extends CanvasLayer
 ## A basic dialogue balloon for use with Dialogue Manager.
 
 
@@ -14,6 +14,9 @@ extends CanvasLayer
 ## If all other input is blocked as long as dialogue is shown.
 @export var will_block_other_input: bool = true
 
+## If true, hides character portraits and expands the text container to full width.
+@export var hide_portraits: bool = false
+
 ## The action to use for advancing the dialogue
 @export var next_action: StringName = &"ui_accept"
 
@@ -23,6 +26,8 @@ extends CanvasLayer
 ## A sound player for voice lines (if they exist).
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer
 @onready var portrait: TextureRect = $Balloon/Control2/Portrait
+@onready var text_margin: MarginContainer = $Balloon/MarginContainer/PanelContainer/MarginContainer/TextMargin
+var _portrait_left_margin: int = 220
 
 ## Temporary game states
 var temporary_game_states: Array = []
@@ -73,7 +78,9 @@ var mutation_cooldown: Timer = Timer.new()
 
 
 func _ready() -> void:
+	_portrait_left_margin = text_margin.get_theme_constant("margin_left")
 	balloon.hide()
+	DialogueSoundPlayer.bind_dialogue_label(dialogue_label)
 	Engine.get_singleton("DialogueManager").mutated.connect(_on_mutated)
 
 	# If the responses menu doesn't have a next action set, use this one
@@ -134,15 +141,15 @@ func apply_dialogue_line() -> void:
 
 	character_label.visible = not dialogue_line.character.is_empty()
 	character_label.text = tr(dialogue_line.character, "dialogue") 
-	var portrait_path: String = "res://Assets/portraits/%s_neutral.png" % dialogue_line.character
-	if not ResourceLoader.exists(portrait_path):
-		portrait_path = "res://Assets/portraits/%s_neutral.png" % dialogue_line.character.to_lower()
-	if ResourceLoader.exists(portrait_path):
+	var portrait_path: String = _resolve_portrait_path(dialogue_line)
+	if not portrait_path.is_empty():
 		portrait.texture = load(portrait_path)
 		portrait.show()
+		text_margin.add_theme_constant_override("margin_left", _portrait_left_margin)
 	else:
 		portrait.texture = null
 		portrait.hide()
+		text_margin.add_theme_constant_override("margin_left", 0)
 
 	dialogue_label.hide()
 	dialogue_label.dialogue_line = dialogue_line
@@ -179,8 +186,56 @@ func apply_dialogue_line() -> void:
 		balloon.grab_focus()
 
 
+## Toggle portraits dynamically from dialogue via `set hide_portraits = true/false`
+## or `do set_portraits_visible(false/true)`.
+func set_portraits_visible(should_show: bool) -> void:
+	hide_portraits = not should_show
+	if hide_portraits and is_instance_valid(portrait):
+		portrait.texture = null
+		portrait.hide()
+		if is_instance_valid(text_margin):
+			text_margin.add_theme_constant_override("margin_left", 0)
+
+
+## Resolve portrait texture path using "%s_%s.png" (character, emotion), defaulting to "neutral".
+func _resolve_portrait_path(line: DialogueLine) -> String:
+	if hide_portraits or line.character.is_empty():
+		return ""
+	for state in temporary_game_states:
+		if state is Object and "hide_portraits" in state and state.hide_portraits:
+			return ""
+
+	var emotion: String = "neutral"
+	if line.has_tag("emotion"):
+		emotion = line.get_tag_value("emotion").strip_edges()
+	elif line.has_tag("mood"):
+		emotion = line.get_tag_value("mood").strip_edges()
+	else:
+		for tag in line.tags:
+			if not tag.contains("=") and tag != "voice":
+				emotion = tag.strip_edges()
+				break
+
+	if emotion.is_empty():
+		emotion = "neutral"
+
+	var candidates: Array[String] = [
+		"res://Assets/portraits/%s_%s.png" % [line.character, emotion],
+		"res://Assets/portraits/%s_%s.png" % [line.character.to_lower(), emotion.to_lower()],
+	]
+	if emotion.to_lower() != "neutral":
+		candidates.append("res://Assets/portraits/%s_neutral.png" % line.character)
+		candidates.append("res://Assets/portraits/%s_neutral.png" % line.character.to_lower())
+
+	for path in candidates:
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
+
 ## Go to the next line
 func next(next_id: String) -> void:
+	is_waiting_for_input = false
 	dialogue_line = await dialogue_resource.get_next_dialogue_line(next_id, temporary_game_states)
 
 

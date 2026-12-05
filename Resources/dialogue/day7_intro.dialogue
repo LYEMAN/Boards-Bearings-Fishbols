@@ -1,0 +1,7 @@
+~ start 
+do BackgroundManager.show_bg("bg_1", 0.4)  
+
+You: Although the pain is still fresh, you feel like something has changed. Today will be different. 
+
+You: Padayon, AJ. 
+=> END

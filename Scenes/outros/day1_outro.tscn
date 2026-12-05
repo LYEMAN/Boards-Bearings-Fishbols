@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dy1dmwdu0l1q7"]
+
+[ext_resource type="Script" uid="uid://dbk57l0nn60r1" path="res://Scenes/day1_intro.gd" id="1_40tld"]
+[ext_resource type="Texture2D" uid="uid://d3vqvulfu7wlv" path="res://Assets/kananan_bg.png" id="2_amfyd"]
+
+[node name="Intro2" type="Node2D" unique_id=1223291323]
+script = ExtResource("1_40tld")
+
+[node name="Backgrounds" type="Node2D" parent="." unique_id=894682968]
+
+[node name="bg_2" type="ColorRect" parent="Backgrounds" unique_id=1171065413]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0, 0, 0, 1)
+
+[node name="bg_1" type="TextureRect" parent="Backgrounds" unique_id=1762777132]
+offset_right = 1152.0
+offset_bottom = 648.0
+texture = ExtResource("2_amfyd")
+expand_mode = 1

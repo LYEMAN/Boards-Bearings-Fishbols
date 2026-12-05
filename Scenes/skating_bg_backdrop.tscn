@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://c7sxiiffj3vls" path="res://Assets/bg sprites/bg sprite.png" id="1_sky"]
+[ext_resource type="Texture2D" uid="uid://bu1kjih84hlyd" path="res://Assets/bg sprites/bg building 2.png" id="2_b2"]
+[ext_resource type="Texture2D" uid="uid://chh4rgxwsxm6y" path="res://Assets/bg sprites/bg building.png" id="3_b1"]
+[ext_resource type="Texture2D" uid="uid://bs4x3k2mfy2cj" path="res://Assets/bg sprites/bg building 3.png" id="4_b3"]
+[ext_resource type="Texture2D" uid="uid://ei4tnyil5ghj" path="res://Assets/bg sprites/bg building 4.png" id="5_b4"]
+[ext_resource type="Texture2D" uid="uid://bcjxglul0kl7t" path="res://Assets/bg sprites/bg building 5.png" id="6_b5"]
+[ext_resource type="Texture2D" uid="uid://byrfupvxcghu4" path="res://Assets/bg sprites/bg building 6.png" id="7_b6"]
+[ext_resource type="Texture2D" uid="uid://dlno3cpgmietv" path="res://Assets/bg sprites/skating_layer2.png" id="8_shops"]
+[ext_resource type="Texture2D" uid="uid://berk8fgbf5llc" path="res://Assets/bg sprites/tree.png" id="9_tree"]
+
+[node name="SkatingBgBackdrop" type="Node2D"]
+texture_filter = 1
+
+[node name="Sky" type="Sprite2D" parent="."]
+texture = ExtResource("1_sky")
+centered = false
+
+[node name="FarBuildings" type="Node2D" parent="."]
+
+[node name="Building2" type="Sprite2D" parent="FarBuildings"]
+position = Vector2(0, -2)
+texture = ExtResource("2_b2")
+centered = false
+
+[node name="Building1" type="Sprite2D" parent="FarBuildings"]
+position = Vector2(0, -2)
+texture = ExtResource("3_b1")
+centered = false
+
+[node name="Building3" type="Sprite2D" parent="FarBuildings"]
+position = Vector2(0, -2)
+texture = ExtResource("4_b3")
+centered = false
+
+[node name="MidBuildings" type="Node2D" parent="."]
+
+[node name="Building4" type="Sprite2D" parent="MidBuildings"]
+position = Vector2(0, -1)
+texture = ExtResource("5_b4")
+centered = false
+
+[node name="Building5" type="Sprite2D" parent="MidBuildings"]
+position = Vector2(0, -1)
+texture = ExtResource("6_b5")
+centered = false
+
+[node name="Building6" type="Sprite2D" parent="MidBuildings"]
+position = Vector2(0, -1)
+texture = ExtResource("7_b6")
+centered = false
+
+[node name="Shops" type="Sprite2D" parent="."]
+modulate = Color(0.54, 0.54, 0.54, 1)
+position = Vector2(0, 84)
+scale = Vector2(0.667, 0.667)
+texture = ExtResource("8_shops")
+centered = false
+
+[node name="FarTrees" type="Node2D" parent="."]
+modulate = Color(0.68, 0.68, 0.68, 1)
+
+[node name="LeftTree" type="Sprite2D" parent="FarTrees"]
+position = Vector2(0, 43)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("9_tree")
+centered = false
+region_enabled = true
+region_rect = Rect2(5, 30, 99, 141)
+
+[node name="RightTree" type="Sprite2D" parent="FarTrees"]
+position = Vector2(47, 52)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("9_tree")
+centered = false
+region_enabled = true
+region_rect = Rect2(235, 48, 85, 128)
+
+[node name="NearTree" type="Sprite2D" parent="."]
+modulate = Color(0.81, 0.81, 0.81, 1)
+position = Vector2(0, -30)
+texture = ExtResource("9_tree")
+centered = false

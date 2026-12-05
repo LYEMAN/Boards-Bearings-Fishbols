@@ -9,9 +9,10 @@ extends CanvasLayer
 @export var paper_bag: ServingContainer
 @export var skewer_stand: ServingContainer
 
+var _money_panel: PanelContainer
 var _money_label: Label
 var _toast: Label
-var _tickets_box: VBoxContainer
+var _tickets_box: HBoxContainer
 var _ticket_bars: Dictionary = {}  # Order -> ProgressBar
 var _toast_tween: Tween
 
@@ -40,6 +41,7 @@ func _ready() -> void:
 		kitchen.action_feedback.connect(_on_action_feedback)
 	_rebuild_tickets()
 	_announce_new_foods.call_deferred()
+	_align_money_to_timer.call_deferred()
 
 
 ## "New on the menu!" message on the day a food unlocks.
@@ -83,24 +85,41 @@ func _label(text: String, size: int = 16, color: Color = Color.WHITE) -> Label:
 
 
 func _build_top_bar(root: Control) -> void:
-	var panel := _panel(root)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	panel.offset_top = 6
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 24)
-	panel.add_child(hbox)
-	_money_label = _label("P %d" % OrderManager.money, 22, Color("ffd166"))
-	hbox.add_child(_money_label)
+	_money_panel = _panel(root)
+	_money_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_money_panel.offset_left = 10
+	_money_panel.offset_top = 8
+	var style := _money_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if style:
+		style.content_margin_left = 10
+		style.content_margin_right = 10
+		style.content_margin_top = 4
+		# Silver.ttf has a tall built-in descent, so trim bottom padding to keep the box snug.
+		style.content_margin_bottom = -4
+	_money_label = _label("P %d" % OrderManager.money, 18, Color("ffd166"))
+	_money_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_money_panel.add_child(_money_label)
 
-	_toast = _label("", 20)
+	_toast = _label("", 18)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_toast.offset_top = 52
+	_toast.offset_top = 108
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
 	_toast.add_theme_constant_override("outline_size", 6)
 	root.add_child(_toast)
+
+
+func _align_money_to_timer() -> void:
+	if _money_panel == null or not is_inside_tree():
+		return
+	var day_root := get_tree().current_scene
+	if day_root == null:
+		return
+	var switcher := day_root.get_node_or_null("SceneSwitcher/HBoxContainer") as Control
+	if switcher:
+		_money_panel.offset_left = switcher.position.x + switcher.size.x + 12.0
+		_money_panel.offset_top = switcher.position.y
 
 
 func _build_tickets(root: Control) -> void:
@@ -109,13 +128,19 @@ func _build_tickets(root: Control) -> void:
 	panel.offset_top = 6
 	panel.offset_right = -6
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	panel.custom_minimum_size = Vector2(240, 0)
-	var vbox := VBoxContainer.new()
-	panel.add_child(vbox)
-	vbox.add_child(_label("Orders", 16, Color("ffd166")))
-	_tickets_box = VBoxContainer.new()
+	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if style:
+		style.set_content_margin_all(5)
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 8)
+	hbox.alignment = BoxContainer.ALIGNMENT_END
+	panel.add_child(hbox)
+	var title := _label("Orders", 13, Color("ffd166"))
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hbox.add_child(title)
+	_tickets_box = HBoxContainer.new()
 	_tickets_box.add_theme_constant_override("separation", 6)
-	vbox.add_child(_tickets_box)
+	hbox.add_child(_tickets_box)
 
 
 # ---------------------------------------------------------------- tickets
@@ -130,7 +155,7 @@ func _rebuild_tickets() -> void:
 	var shown: Array[Order] = OrderManager.get_orders(Order.State.ACCEPTED)
 	shown.append_array(OrderManager.get_orders(Order.State.READY))
 	if shown.is_empty():
-		_tickets_box.add_child(_label("No orders yet.\nAccept one from a customer!", 13, Color(1, 1, 1, 0.6)))
+		_tickets_box.add_child(_label("None yet", 12, Color(1, 1, 1, 0.6)))
 		return
 	for order in shown:
 		_tickets_box.add_child(_make_ticket(order))
@@ -152,52 +177,55 @@ func _make_ticket(order: Order) -> Control:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("fff3d6") if order.state == Order.State.ACCEPTED else Color("d6ffd9")
 	style.set_corner_radius_all(0)
-	style.set_content_margin_all(6)
+	style.set_content_margin_all(4)
 	style.border_color = order.customer_color
-	style.border_width_left = 6
+	style.border_width_left = 4
 	panel.add_theme_stylebox_override("panel", style)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 2)
 	panel.add_child(vbox)
-	vbox.add_child(_label("#%d  %s" % [order.id, order.customer_name], 14, Color.BLACK))
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 6)
+	vbox.add_child(header)
+	var name_lbl := _label("#%d %s" % [order.id, order.customer_name], 12, Color.BLACK)
+	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(name_lbl)
 
 	var containers := _containers()
 	if order.state == Order.State.ACCEPTED:
+		var bag := Button.new()
+		bag.text = "Bag"
+		bag.focus_mode = Control.FOCUS_NONE
+		bag.add_theme_font_size_override("font_size", 11)
+		bag.custom_minimum_size = Vector2(36, 18)
+		bag.disabled = not OrderManager.can_bag(order, containers)
+		bag.pressed.connect(func(): OrderManager.bag(order, containers))
+		header.add_child(bag)
+
 		for id in order.items:
 			var food := FoodCatalog.get_food(id)
 			var have: int = 0
-			var where := "packed"
 			if food.serve_in == FoodData.ServeContainer.PLASTIC_CUP and plastic_cup:
 				have = plastic_cup.count(id)
-				where = "in cup"
 			elif food.serve_in == FoodData.ServeContainer.PAPER_BAG and paper_bag:
 				have = paper_bag.count(id)
-				where = "in bag"
 			elif skewer_stand:
 				have = skewer_stand.count(id)
-				where = "on skewer"
 			var need: int = order.items[id]
 			var color := Color("1b7a2a") if have >= need else Color("8a1c1c")
-			vbox.add_child(_label("  %s  %d / %d %s" % [food.display_name, mini(have, need), need, where], 13, color))
+			vbox.add_child(_label("%s %d/%d" % [food.display_name, mini(have, need), need], 11, color))
 	else:
-		vbox.add_child(_label("  Bagged: %s" % order.describe(), 13, Color.BLACK))
-		vbox.add_child(_label("  Ready for delivery!", 13, Color("1b7a2a")))
+		header.add_child(_label("Ready!", 11, Color("1b7a2a")))
+		vbox.add_child(_label(order.describe(), 11, Color.BLACK))
 
 	var bar := ProgressBar.new()
 	bar.max_value = 1.0
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 8)
+	bar.custom_minimum_size = Vector2(0, 5)
 	vbox.add_child(bar)
 	_ticket_bars[order] = bar
-
-	if order.state == Order.State.ACCEPTED:
-		var bag := Button.new()
-		bag.text = "Bag it"
-		bag.focus_mode = Control.FOCUS_NONE
-		bag.disabled = not OrderManager.can_bag(order, containers)
-		bag.pressed.connect(func(): OrderManager.bag(order, containers))
-		vbox.add_child(bag)
 	return panel
 
 

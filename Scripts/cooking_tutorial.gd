@@ -61,6 +61,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	SceneTransition.start_tutorial_music()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	OrderManager.clear_orders()
 	OrderManager.paused = true
@@ -203,6 +204,10 @@ func _retry_fishball(msg: String) -> void:
 func _update_kk_batter() -> void:
 	if not is_instance_valid(_tracked_item):
 		_retry_kwek_kwek("Quail egg lost! Grab another one from the Kwek-Kwek container.")
+		return
+	if _tracked_item._oil != null or _tracked_item.doneness == FriedItem.Doneness.BURNT:
+		_tracked_item.queue_free()
+		_retry_kwek_kwek("Dip the quail egg in batter before frying! Grab a fresh one.")
 		return
 	if _tracked_item.has_batter:
 		_step_transitioning = true
@@ -474,10 +479,19 @@ func _build_tutorial_ui() -> void:
 	btn_row.add_child(replay_btn)
 
 	var start_btn := Button.new()
-	start_btn.text = "Continue to Day 1"
+	var target_day: int = maxi(PlayerData.day, 1)
+	start_btn.text = "Continue to Day %d" % target_day
 	start_btn.custom_minimum_size = Vector2(170.0, 40.0)
-	start_btn.pressed.connect(func(): get_tree().change_scene_to_file(NEXT_SCENE_PATH))
+	start_btn.pressed.connect(_on_continue_pressed)
 	btn_row.add_child(start_btn)
+
+
+func _on_continue_pressed() -> void:
+	SceneTransition.stop_tutorial_music()
+	if PlayerData.day < 1:
+		PlayerData.day = 1
+		PlayerData.save_data()
+	get_tree().change_scene_to_file(PlayerData.get_day_scene_path())
 
 
 class _PointerArrow:

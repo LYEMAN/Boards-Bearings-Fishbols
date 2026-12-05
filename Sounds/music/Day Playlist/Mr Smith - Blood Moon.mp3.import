@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://btiq0c2fmhjeb"
+path="res://.godot/imported/Mr Smith - Blood Moon.mp3-196e79b1e87bf1dcb8fe9ae8640e6e64.mp3str"
+
+[deps]
+
+source_file="res://Sounds/music/Day Playlist/Mr Smith - Blood Moon.mp3"
+dest_files=["res://.godot/imported/Mr Smith - Blood Moon.mp3-196e79b1e87bf1dcb8fe9ae8640e6e64.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

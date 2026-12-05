@@ -25,7 +25,7 @@ const SFX_DELIVERY_SUCCESS: AudioStream = preload("res://Sounds/Combo/delivery_s
 @export var player_path: NodePath = ^"Node2D/CharacterBody2D"
 @export var ground_y: float = 93.0
 @export var delivery_reach := Vector2(55.0, 175.0)
-@export var pesos_per_point: float = 0.05
+@export var pesos_per_point: float = 0.035
 @export var pixels_per_meter: float = 50.0
 ## Distance (px) the player must push left and right during the Pushing Tutorial.
 @export var required_push_distance: float = 110.0
@@ -59,6 +59,8 @@ var _complete_panel: PanelContainer
 
 
 func _ready() -> void:
+	SceneTransition.start_tutorial_music()
+	OrderManager.clear_orders()
 	player = get_node_or_null(player_path) as Skater
 	if player and player.camera:
 		player.camera.make_current()
@@ -71,7 +73,7 @@ func _ready() -> void:
 
 	_hud = SkatingHUD.new()
 	add_child(_hud)
-	_hud.set_bottom_hint("Esc: Free Cursor")
+	_hud.set_bottom_hint("Alt: Free Cursor")
 	_build_tutorial_ui()
 
 	_delivery_sfx = AudioStreamPlayer.new()
@@ -100,13 +102,13 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _in_dialogue or stage == Stage.COMPLETE:
 		return
-	if event.is_action_pressed("ui_cancel"):
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ALT:
 		_cursor_freed = not _cursor_freed
 		if player:
 			player.stick_input_enabled = not _cursor_freed
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _cursor_freed else Input.MOUSE_MODE_CAPTURED
 		if _cursor_freed and _hud:
-			_hud.show_toast("Cursor freed - click skatepark or press Esc to lock back to Trick Stick", Color("ffd166"))
+			_hud.show_toast("Cursor freed - click skatepark or press Alt to lock back to Trick Stick", Color("ffd166"))
 		get_viewport().set_input_as_handled()
 	elif _cursor_freed and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_cursor_freed = false
@@ -244,8 +246,9 @@ func _begin_delivery_tutorial() -> void:
 	for old in OrderManager.orders.duplicate():
 		OrderManager.orders.erase(old)
 	_tutorial_order = OrderManager.create_ready_order(
-		"Kuya Ben", Color("2a9d8f"), { &"fishball": 10 }, 180.0
+		"Luciel", Color("2a9d8f"), { &"fishball": 10 }, 180.0
 	)
+	_tutorial_order.customer_texture = preload("res://Assets/customers/male_customer1.png")
 
 	# Spawn the customer a short skate away on flat ground inside our compact park.
 	var p_local_x: float = to_local(player.global_position).x if player else 0.0
@@ -261,7 +264,7 @@ func _begin_delivery_tutorial() -> void:
 	_objective_title.text = "DELIVER THE FISHBALLS"
 	_objective_body.add_theme_color_override("font_color", Color.WHITE)
 	_hud.set_pool(0, true)
-	_hud.show_toast("10x Fishballs bagged! Skate them to Kuya Ben!", Color("8cff8c"))
+	_hud.show_toast("10x Fishballs bagged! Skate them to Luciel!", Color("8cff8c"))
 
 
 func _update_delivery_tutorial() -> void:
@@ -284,7 +287,10 @@ func _update_delivery_tutorial() -> void:
 			player.bank_combo()
 			var bonus: int = roundi(tip_pool)
 			tip_pool = 0.0
+			var prev_money: int = OrderManager.money
 			OrderManager.deliver(_tutorial_order, bonus)
+			OrderManager.money = prev_money
+			PlayerData.money = prev_money
 
 
 func _on_order_delivered(order: Order) -> void:
@@ -395,14 +401,28 @@ func _on_combo_lost(_points: int, _reason: String) -> void:
 
 
 func _update_deliveries_hud() -> void:
-	if stage == Stage.DELIVERY_TUTORIAL and is_instance_valid(_tutorial_npc) and _tutorial_npc.mode == DeliveryNPC.Mode.WAITING and _tutorial_order:
-		var dx: float = _tutorial_npc.global_position.x - (player.global_position.x if player else 0.0)
-		var arrow := "<-" if dx < 0.0 else "->"
-		_hud.set_deliveries("#%d %s  [READY]  %s %dm" % [
-			_tutorial_order.id, _tutorial_order.customer_name, arrow, roundi(absf(dx) / pixels_per_meter)
-		])
-	else:
-		_hud.set_deliveries("Follow Emi's tutorial prompts!")
+	if _hud == null:
+		return
+	var entries: Array[Dictionary] = []
+	if stage == Stage.DELIVERY_TUTORIAL and is_instance_valid(_tutorial_npc) and _tutorial_npc.mode == DeliveryNPC.Mode.WAITING and _tutorial_order and _tutorial_order.state == Order.State.READY:
+		var vp := get_viewport()
+		var vp_size: Vector2 = vp.get_visible_rect().size
+		var screen_pos: Vector2 = vp.get_canvas_transform() * _tutorial_npc.global_position
+		if vp_size.x > 0.0:
+			if screen_pos.x < 0.0 or screen_pos.x > vp_size.x:
+				entries.append({
+					"order": _tutorial_order,
+					"is_left": screen_pos.x < 0.0,
+					"screen_y": screen_pos.y,
+				})
+		else:
+			var dx: float = _tutorial_npc.global_position.x - (player.global_position.x if player else 0.0)
+			entries.append({
+				"order": _tutorial_order,
+				"is_left": dx < 0.0,
+				"screen_y": 240.0,
+			})
+	_hud.update_customer_navigators(entries)
 
 
 # ---------------------------------------------------------------- Tutorial UI builders
@@ -629,31 +649,26 @@ class _KickflipGuideCard extends Control:
 # ---------------------------------------------------------------- Emi Background Standee
 
 class _EmiStandee extends Node2D:
+	const EMI_TEXTURE: Texture2D = preload("res://Assets/emi_standing.png")
+	const TARGET_HEIGHT: float = 100.0
+
 	func _ready() -> void:
+		var sprite := Sprite2D.new()
+		sprite.texture = EMI_TEXTURE
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var tex_size := EMI_TEXTURE.get_size()
+		var scale_factor: float = TARGET_HEIGHT / maxf(tex_size.y, 1.0)
+		sprite.scale = Vector2.ONE * scale_factor
+		sprite.position = Vector2(0.0, -tex_size.y * scale_factor * 0.5 + 3.5)
+		add_child(sprite)
+
 		var lbl := Label.new()
 		lbl.text = "Emi"
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.position = Vector2(-40.0, -112.0)
+		lbl.position = Vector2(-40.0, -TARGET_HEIGHT - 22.0)
 		lbl.size = Vector2(80.0, 20.0)
 		lbl.add_theme_font_size_override("font_size", 26)
 		lbl.add_theme_color_override("font_color", Color("ffd166"))
 		lbl.add_theme_color_override("font_outline_color", Color.BLACK)
 		lbl.add_theme_constant_override("outline_size", 4)
 		add_child(lbl)
-
-	func _draw() -> void:
-		var h: float = 88.0
-		var jacket := Color("e63946")
-		# Legs
-		draw_line(Vector2(-6.0, -h * 0.38), Vector2(-7.0, 0.0), Color("2b2d42"), 7.0)
-		draw_line(Vector2(6.0, -h * 0.38), Vector2(7.0, 0.0), Color("2b2d42"), 7.0)
-		# Torso
-		draw_rect(Rect2(-14.0, -h * 0.74, 28.0, h * 0.38), jacket)
-		# Arms
-		draw_line(Vector2(-14.0, -h * 0.71), Vector2(-20.0, -h * 0.46), jacket.darkened(0.2), 6.0)
-		draw_line(Vector2(14.0, -h * 0.71), Vector2(20.0, -h * 0.46), jacket.darkened(0.2), 6.0)
-		# Hair & Head
-		draw_circle(Vector2(0.0, -h * 0.87), h * 0.145, Color("1d1e2c"))
-		draw_circle(Vector2(0.0, -h * 0.86), h * 0.125, Color("f1c27d"))
-		draw_circle(Vector2(-3.5, -h * 0.87), 1.5, Color.BLACK)
-		draw_circle(Vector2(3.5, -h * 0.87), 1.5, Color.BLACK)

@@ -56,13 +56,25 @@ func _ready() -> void:
 	if stirrer and not stirrer.item_stuck.is_connected(_on_stirrer_item_stuck):
 		stirrer.item_stuck.connect(_on_stirrer_item_stuck)
 	_cursor_layer = CanvasLayer.new()
-	_cursor_layer.layer = 100
+	_cursor_layer.layer = 15
 	add_child(_cursor_layer)
 	_cursor_sprite = Sprite2D.new()
 	_cursor_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_cursor_sprite.visible = false
 	_cursor_layer.add_child(_cursor_sprite)
-	visibility_changed.connect(_update_tool_cursor)
+	visibility_changed.connect(_on_visibility_changed)
+	_update_tool_cursor()
+
+
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree():
+		if held != null:
+			_release_held()
+		if stirrer and stirrer.active:
+			for it in stirrer.release_all_stuck():
+				if prep_board:
+					prep_board.place_item(it)
+			stirrer.stop()
 	_update_tool_cursor()
 
 
@@ -102,7 +114,8 @@ func set_tool(new_tool: Tool) -> void:
 func _update_tool_cursor() -> void:
 	if _cursor_sprite == null:
 		return
-	var show_tool_cursor: bool = is_visible_in_tree() and (active_tool == Tool.SCISSORS or active_tool == Tool.SKEWER)
+	var is_paused: bool = get_tree() != null and get_tree().paused
+	var show_tool_cursor: bool = is_visible_in_tree() and not is_paused and (active_tool == Tool.SCISSORS or active_tool == Tool.SKEWER)
 	if show_tool_cursor:
 		if active_tool == Tool.SCISSORS:
 			_cursor_sprite.texture = SCISSORS_CURSOR_TEX
@@ -249,6 +262,8 @@ func _use_scissors(item: FriedItem) -> void:
 
 
 func _use_skewer(item: FriedItem) -> void:
+	if not item.visible or item in skewer_buffer:
+		return
 	if item.food.skewer_count <= 0:
 		action_feedback.emit("%s isn't served on a skewer." % item.food.display_name, false)
 		return
@@ -265,6 +280,9 @@ func _use_skewer(item: FriedItem) -> void:
 	if item.is_on_board and prep_board:
 		prep_board.remove_item(item)
 	item.set_plated(true)
+	item.collision.set_deferred("disabled", true)
+	item.collision_layer = 0
+	item.collision_mask = 0
 	item.visible = false
 	skewer_food = item.food
 	skewer_buffer.append(item)
@@ -277,11 +295,14 @@ func _use_skewer(item: FriedItem) -> void:
 	# Complete skewer: combine into one skewered FriedItem with averaged progress.
 	var sum_a: float = 0.0
 	var sum_b: float = 0.0
+	var max_burn_mult: float = 1.0
 	for p in skewer_buffer:
 		sum_a += p.side_progress[FriedItem.SIDE_A]
 		sum_b += p.side_progress[FriedItem.SIDE_B]
+		max_burn_mult = maxf(max_burn_mult, p._last_burn_mult)
 		p.queue_free()
 	var finished := spawn_food(skewer_food, get_global_mouse_position())
+	finished._last_burn_mult = max_burn_mult
 	finished.side_progress[FriedItem.SIDE_A] = sum_a / float(need)
 	finished.side_progress[FriedItem.SIDE_B] = sum_b / float(need)
 	finished.make_skewered()
@@ -297,6 +318,9 @@ func _use_skewer(item: FriedItem) -> void:
 func _cancel_skewer() -> void:
 	for p in skewer_buffer:
 		if is_instance_valid(p):
+			p.collision.set_deferred("disabled", false)
+			p.collision_layer = 2
+			p.collision_mask = 1 | 2 | 4
 			p.visible = true
 			if prep_board:
 				prep_board.place_item(p)
@@ -435,6 +459,7 @@ func _release_held() -> void:
 	if not is_instance_valid(item):
 		return
 
+	item.release()
 	var mouse: Vector2 = get_global_mouse_position()
 	var was_click: bool = from_board and mouse.distance_to(_drag_start_pos) < 10.0
 
@@ -471,7 +496,6 @@ func _release_held() -> void:
 			prep_board.place_item(item)
 		return
 
-	item.release()
 	if trash and trash.contains_point(mouse):
 		item.queue_free()
 		return
@@ -533,7 +557,7 @@ func _item_at(pos: Vector2) -> FriedItem:
 	var best_dist: float = INF
 	for hit in get_world_2d().direct_space_state.intersect_shape(query, 16):
 		var body = hit.collider
-		if body is FriedItem and not body.is_queued_for_deletion():
+		if body is FriedItem and body.visible and not body.is_queued_for_deletion() and body not in skewer_buffer:
 			var d: float = body.global_position.distance_squared_to(pos)
 			if d < best_dist:
 				best_dist = d
