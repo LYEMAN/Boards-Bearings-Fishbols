@@ -27,11 +27,12 @@ var _music_player: DayMusicPlayer = null
 
 
 func _enter_tree() -> void:
-	var active_day: int = day_number if day_number > 0 else maxi(PlayerData.day, 1)
+	var active_day: int = maxi(PlayerData.day, 9) if PlayerData.endless_mode else (day_number if day_number > 0 else maxi(PlayerData.day, 1))
 	FoodCatalog.day_override = active_day
 
 
 func _ready() -> void:
+	SceneTransition.stop_tutorial_music()
 	get_tree().paused = false
 	pause_layer.visible = false
 	OrderManager.clear_orders()
@@ -40,7 +41,7 @@ func _ready() -> void:
 	PlayerData.apply_stats_to_stove(stove)
 	PlayerData.apply_stats_to_stirrer(stirrer)
 	PlayerData.apply_stats_to_player(skater)
-	current_day = day_number if day_number > 0 else maxi(PlayerData.day, 1)
+	current_day = maxi(PlayerData.day, 9) if PlayerData.endless_mode else (day_number if day_number > 0 else maxi(PlayerData.day, 1))
 	if skating and current_day > 1:
 		skating.regenerate_park(current_day, false)
 	show_scene(cooking)
@@ -154,6 +155,9 @@ func _on_day_timer_timeout() -> void:
 	PlayerData.save_data()
 	if _music_player:
 		await _music_player.fade_out_and_stop()
+	if PlayerData.endless_mode:
+		SceneTransition.change_scene_to_file(UPGRADE_SCENE_PATH)
+		return
 	var outro_path: String = PlayerData.get_day_outro_scene_path(current_day)
 	if ResourceLoader.exists(outro_path):
 		SceneTransition.change_scene_to_file(outro_path)

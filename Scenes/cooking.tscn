@@ -30,6 +30,7 @@
 [ext_resource type="Resource" uid="uid://8naukpy46ypy" path="res://Resources/Foods/banana_cue.tres" id="29_bc"]
 [ext_resource type="Resource" uid="uid://bqe0sutppnwmn" path="res://Resources/Foods/kamote_cue.tres" id="30_kc"]
 [ext_resource type="Resource" uid="uid://b06kr5p8fj4kv" path="res://Resources/Foods/pinaypay.tres" id="31_pp"]
+[ext_resource type="PackedScene" path="res://Scenes/skating_bg_backdrop.tscn" id="34_skbg"]
 
 [node name="main" type="Node2D" unique_id=762239492]
 script = ExtResource("1_h2yge")
@@ -37,13 +38,23 @@ script = ExtResource("1_h2yge")
 [node name="Background" type="Node2D" parent="." unique_id=1017725462]
 
 [node name="Sky" type="ColorRect" parent="Background" unique_id=2093393243]
-z_index = -10
+z_index = -20
 offset_left = -1500.0
 offset_top = -1200.0
 offset_right = 3000.0
 offset_bottom = 60.0
 mouse_filter = 2
-color = Color(0.53, 0.71, 0.79, 1)
+color = Color(0.70980394, 0.9254902, 1, 1)
+
+[node name="SkatingBgLeft" parent="Background" unique_id=1910002956 instance=ExtResource("34_skbg")]
+z_index = -10
+position = Vector2(-1002, -447)
+scale = Vector2(5, 5)
+
+[node name="SkatingBgRight" parent="Background" unique_id=2116920846 instance=ExtResource("34_skbg")]
+z_index = -10
+position = Vector2(587, -458)
+scale = Vector2(5, 5)
 
 [node name="TableAndShelf" type="Sprite2D" parent="Background" unique_id=556746940]
 z_index = -3

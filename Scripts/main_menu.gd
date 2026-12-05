@@ -99,10 +99,23 @@ func _on_settings_pressed() -> void:
 
 
 func _on_start_pressed() -> void:
-	if _is_transitioning:
+	if not await _fade_out_menu():
 		return
+	PlayerData.set_game_mode(false)
+	PlayerData.switch_day_scene()
+
+
+func _on_endless_pressed() -> void:
+	if not await _fade_out_menu():
+		return
+	PlayerData.set_game_mode(true)
+	get_tree().change_scene_to_file(PlayerData.get_day_scene_path())
+
+
+func _fade_out_menu() -> bool:
+	if _is_transitioning:
+		return false
 	_is_transitioning = true
-	print("Toink")
 
 	if fade_rect != null:
 		fade_rect.z_index = 100
@@ -117,5 +130,4 @@ func _on_start_pressed() -> void:
 			tween.tween_property(_music_player, "volume_db", -80.0, fade_duration)\
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await tween.finished
-
-	PlayerData.switch_day_scene()
+	return true
