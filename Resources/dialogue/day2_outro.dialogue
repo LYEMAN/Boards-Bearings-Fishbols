@@ -1,0 +1,13 @@
+~ start 
+do BackgroundManager.show_bg("bg_1", 0.4)
+You: As the crowds slowly pack up and leave the park, you catch a glimpse of two people muttering between themselves on your periphery.  
+
+You: Obscured behind a set of plastic monoblocs and tables you spot Miguel and Emi talking amongst themselves with serious expressions. 
+
+You: As you are about to call out to them, you realize you have left the cash register unlocked. You rush over to the register and lock it with a click. 
+
+You: Turning around to speak with the two skaters you see them walking off, waving goodbye. 
+
+You: Contemplating what you had just seen, you close the shutters of the stand. Something feels off. 
+
+=> END

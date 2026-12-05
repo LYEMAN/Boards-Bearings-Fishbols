@@ -102,9 +102,30 @@ const DAY_1_SCENE := "res://Scenes/Day 1.tscn"
 
 func _ready() -> void:
 	_init_default_stats()
+	_load_user_settings()
 	load_data()
 	sync_to_order_manager()
 	OrderManager.money_changed.connect(_on_order_manager_money_changed)
+
+
+func _load_user_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load("user://settings.cfg") != OK:
+		return
+	var bus_idx: int = AudioServer.get_bus_index("Master")
+	if bus_idx != -1:
+		var vol: float = clampf(float(cfg.get_value("audio", "master_volume", 1.0)), 0.0, 1.0)
+		var muted: bool = bool(cfg.get_value("audio", "master_mute", false))
+		AudioServer.set_bus_volume_db(bus_idx, -80.0 if vol <= 0.001 else linear_to_db(vol))
+		AudioServer.set_bus_mute(bus_idx, muted or vol <= 0.001)
+	for action_name in ["move_left", "move_right", "prepare", "ollie", "push"]:
+		if cfg.has_section_key("keybinds", action_name) and InputMap.has_action(action_name):
+			var code: Key = int(cfg.get_value("keybinds", action_name, KEY_NONE)) as Key
+			if code != KEY_NONE:
+				var key_event := InputEventKey.new()
+				key_event.physical_keycode = code
+				InputMap.action_erase_events(action_name)
+				InputMap.action_add_event(action_name, key_event)
 
 
 func _init_default_stats() -> void:
@@ -158,7 +179,7 @@ func buy_upgrade(stat_id: String) -> bool:
 
 
 func advance_day() -> void:
-	day += 1
+	day = mini(day + 1, 9)
 	save_data()
 	data_changed.emit()
 

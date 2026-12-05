@@ -118,7 +118,7 @@ func _build_steps_for_day(day: int) -> Array[Dictionary]:
 
 
 func _build_ui() -> void:
-	layer = 20
+	layer = 15
 
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -365,17 +365,35 @@ func _update_pointer() -> void:
 				else:
 					show_arrow = false
 			"board":
-				target_world = _board.global_position + Vector2(0, -140)
+				if _board:
+					target_world = _board.global_position + Vector2(0, -140)
+				else:
+					show_arrow = false
 			"cup":
-				target_world = _cup.global_position + Vector2(0, -190) if _cup else Vector2.ZERO
+				if _cup:
+					target_world = _cup.global_position + Vector2(0, -190)
+				else:
+					show_arrow = false
 			"bag":
-				target_world = _bag.global_position + Vector2(0, -190) if _bag else Vector2.ZERO
+				if _bag:
+					target_world = _bag.global_position + Vector2(0, -190)
+				else:
+					show_arrow = false
 			"batter":
-				target_world = _batter.global_position + Vector2(0, -130) if _batter else Vector2.ZERO
+				if _batter:
+					target_world = _batter.global_position + Vector2(0, -130)
+				else:
+					show_arrow = false
 			"sugar":
-				target_world = _sugar.global_position + Vector2(0, -130) if _sugar else Vector2.ZERO
+				if _sugar:
+					target_world = _sugar.global_position + Vector2(0, -130)
+				else:
+					show_arrow = false
 			"lumpia":
-				target_world = _lumpia_board.global_position + Vector2(0, -110) if _lumpia_board else Vector2.ZERO
+				if _lumpia_board:
+					target_world = _lumpia_board.global_position + Vector2(0, -110)
+				else:
+					show_arrow = false
 			_:
 				show_arrow = false
 

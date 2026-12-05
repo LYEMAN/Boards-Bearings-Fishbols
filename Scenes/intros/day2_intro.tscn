@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://cansoyq1138nq"]
 
 [ext_resource type="Script" uid="uid://biev0ypkxmif5" path="res://Scripts/day_2_intro.gd" id="1_wa0hu"]
+[ext_resource type="Texture2D" uid="uid://d3vqvulfu7wlv" path="res://Assets/kananan_bg.png" id="2_kananan"]
+[ext_resource type="Texture2D" uid="uid://d3wgcroacdmqc" path="res://Assets/Sun.png" id="3_6hvjh"]
 
 [node name="Day2Intro" type="Node2D" unique_id=999083014]
 script = ExtResource("1_wa0hu")
@@ -8,5 +10,13 @@ script = ExtResource("1_wa0hu")
 [node name="Backgrounds" type="Node2D" parent="." unique_id=158464736]
 
 [node name="bg_1" type="TextureRect" parent="Backgrounds" unique_id=471509072]
-offset_right = 40.0
-offset_bottom = 40.0
+offset_right = 1152.0
+offset_bottom = 648.0
+texture = ExtResource("2_kananan")
+expand_mode = 1
+
+[node name="bg_2" type="TextureRect" parent="Backgrounds" unique_id=410458223]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+texture = ExtResource("3_6hvjh")

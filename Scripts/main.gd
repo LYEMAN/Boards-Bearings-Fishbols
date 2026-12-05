@@ -62,7 +62,9 @@ func _apply_debug_upgrades() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Debug: Space / Enter drops a random unlocked raw food into the wok.
-	if event.is_action_pressed("ui_accept"):
+	# Standalone debug only (when debug_day > 0): Space / Enter spawns a random unlocked raw food.
+	if debug_day > 0 and event.is_action_pressed("ui_accept"):
 		var food: FoodData = FoodCatalog.unlocked().pick_random()
-		kitchen.spawn_food(food, wok.global_position + Vector2(randf_range(200, 1000), -150))
+		var item := kitchen.spawn_food(food, wok.global_position + Vector2(randf_range(200, 1000), -150))
+		if not food.ready_to_cook_on_spawn() and kitchen.prep_board:
+			kitchen.prep_board.place_item(item)

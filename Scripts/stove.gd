@@ -43,14 +43,15 @@ func _ready() -> void:
 	_lowmed_sfx = AudioStreamPlayer.new()
 	_lowmed_sfx.stream = SFX_LOWMED_FRYING
 	_lowmed_sfx.volume_db = -80.0
-	_lowmed_sfx.finished.connect(func(): if _lowmed_gain > 0.01: _lowmed_sfx.play())
+	_lowmed_sfx.finished.connect(func(): if _lowmed_gain > 0.01 and is_visible_in_tree(): _lowmed_sfx.play())
 	add_child(_lowmed_sfx)
 
 	_high_sfx = AudioStreamPlayer.new()
 	_high_sfx.stream = SFX_HIGH_FRYING
 	_high_sfx.volume_db = -80.0
-	_high_sfx.finished.connect(func(): if _high_gain > 0.01: _high_sfx.play())
+	_high_sfx.finished.connect(func(): if _high_gain > 0.01 and is_visible_in_tree(): _high_sfx.play())
 	add_child(_high_sfx)
+	visibility_changed.connect(_on_visibility_changed)
 
 	if oil_node:
 		oil_node.body_entered_oil.connect(_on_body_entered_oil)
@@ -141,6 +142,16 @@ func _update_frying_audio(delta: float) -> void:
 			_high_sfx.play()
 	elif _high_sfx.playing:
 		_high_sfx.stop()
+
+
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree():
+		_lowmed_gain = 0.0
+		_high_gain = 0.0
+		if _lowmed_sfx and _lowmed_sfx.playing:
+			_lowmed_sfx.stop()
+		if _high_sfx and _high_sfx.playing:
+			_high_sfx.stop()
 
 
 func _on_body_entered_oil(body: Node2D) -> void:

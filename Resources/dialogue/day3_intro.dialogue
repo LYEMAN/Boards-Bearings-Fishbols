@@ -1,0 +1,17 @@
+~ start
+
+do BackgroundManager.show_bg("bg_1", 0.4)
+
+You: The shutters of the store clatter against their metal rails. You are hit with its distinctive and familiar smell. 
+
+You: Today is Tuesday, and given that yesterday was a holiday, the park is still surprisingly full. 
+
+You: No sign of Emi or Miguel today. You did hear them mention something about working at an amusement park. You heard them call it “Arjoe world”. With how little you’ve been sleeping recently, you probably misheard them. 
+
+You: Looking around the stall, you notice a few personal effects you don't recognize. You find a small plastic lighter, alongside a faded and oil-stained photo. You instantly understand who this belongs to, as you see your face in the picture, alongside your cousin, Jay. 
+
+You: A distant memory resurfaces in your mind, of a pleasant, sunny, summer morning. It had just rained and the air smelt of wet soil and plants, and of freshly blossomed Camuning. The white flowers littered the floor like snow.
+
+You: Seeming lost in your own world. You are jolted back to reality by an errant “Ayuu!”. You quickly steel yourself. Its time to open up shop for today. 
+
+=> END

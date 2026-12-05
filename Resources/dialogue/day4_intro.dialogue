@@ -1,0 +1,9 @@
+~ start 
+
+do BackgroundManager.show_bg("bg_1", 0.4)
+ 
+You: Your head feels heavy. It swirls with emotions and thought. Although you can’t stand lying to Emi and Miguel, you think to yourself that this is your only chance to finally understand Jay’s past, and what kind of person he became. 
+
+You: There’s no time for moping. It's time to open the stall. 
+
+=> END

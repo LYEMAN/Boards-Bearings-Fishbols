@@ -21,11 +21,16 @@ func _ready() -> void:
 	if not resolved_dialogue.is_empty():
 		var dialogue_res := load(resolved_dialogue)
 		if dialogue_res != null:
-			DialogueManager.show_dialogue_balloon(dialogue_res)
-			while true:
-				var ended_res: Resource = await DialogueManager.dialogue_ended
+			var finished := [false]
+			var on_ended := func(ended_res: Resource):
 				if ended_res == dialogue_res:
-					break
+					finished[0] = true
+			DialogueManager.dialogue_ended.connect(on_ended)
+			DialogueManager.show_dialogue_balloon(dialogue_res)
+			while not finished[0]:
+				await DialogueManager.dialogue_ended
+			if DialogueManager.dialogue_ended.is_connected(on_ended):
+				DialogueManager.dialogue_ended.disconnect(on_ended)
 
 	_go_to_next_scene.call_deferred()
 
@@ -44,12 +49,9 @@ func _go_to_next_scene() -> void:
 	var target := next_scene_path
 	if target.is_empty():
 		if is_outro:
-			if day_number < 9:
-				target = PlayerData.get_day_intro_scene_path(day_number + 1)
-			else:
-				target = "res://Scenes/Main Menu.tscn"
+			target = "res://Scenes/upgrade_screen.tscn"
 		else:
 			target = PlayerData.get_day_scene_path(day_number)
 
 	if not target.is_empty() and ResourceLoader.exists(target):
-		get_tree().change_scene_to_file(target)
+		SceneTransition.change_scene_to_file(target)

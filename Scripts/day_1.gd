@@ -12,6 +12,7 @@ const UPGRADE_SCENE_PATH := "res://Scenes/upgrade_screen.tscn"
 @onready var skating_camera: Camera2D = $Skating/Node2D/CharacterBody2D/Camera2D
 @onready var stove: Stove = $Cooking/Stove
 @onready var stirrer: Stirrer = $Cooking/Stirrer
+@onready var kitchen_input: KitchenInput = $Cooking/KitchenInput
 @onready var skater: CharacterBody2D = $Skating/Node2D/CharacterBody2D
 @onready var cooking_button: Button = $SceneSwitcher/HBoxContainer/CookingButton
 @onready var skating_button: Button = $SceneSwitcher/HBoxContainer/SkatingButton
@@ -22,6 +23,8 @@ const UPGRADE_SCENE_PATH := "res://Scenes/upgrade_screen.tscn"
 @onready var reset_park_button: Button = $SceneSwitcher/HBoxContainer/ResetParkButton
 
 var current_day: int = 1
+var _tutorial_active: bool = false
+var _music_player: DayMusicPlayer = null
 
 
 func _enter_tree() -> void:
@@ -46,9 +49,18 @@ func _ready() -> void:
 	show_scene(cooking)
 	_update_timer_label()
 
+	_music_player = DayMusicPlayer.new()
+	add_child(_music_player)
+
 	if current_day in [2, 4, 5, 7] and cooking:
+		_tutorial_active = true
+		skating_button.disabled = true
 		var tutorial := FoodTutorial.new()
 		add_child(tutorial)
+		tutorial.finished.connect(func():
+			_tutorial_active = false
+			skating_button.disabled = not cooking.visible
+		)
 		tutorial.start(current_day, cooking, day_timer)
 
 
@@ -62,7 +74,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_paused(true)
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
+	if not _tutorial_active and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
 		show_scene(skating if cooking.visible else cooking)
 		get_viewport().set_input_as_handled()
 
@@ -74,6 +86,8 @@ func _set_paused(paused: bool) -> void:
 		if skater and "stick_input_enabled" in skater:
 			skater.stick_input_enabled = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if kitchen_input:
+			kitchen_input._update_tool_cursor()
 		if pause_menu.has_method("play_slide_in"):
 			pause_menu.play_slide_in()
 	else:
@@ -83,6 +97,8 @@ func _set_paused(paused: bool) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			if kitchen_input:
+				kitchen_input._update_tool_cursor()
 
 
 func show_scene(scene: Node2D) -> void:
@@ -156,4 +172,10 @@ func _on_day_timer_timeout() -> void:
 	OrderManager.clear_orders()
 	OrderManager.paused = true
 	PlayerData.save_data()
-	get_tree().change_scene_to_file(UPGRADE_SCENE_PATH)
+	if _music_player:
+		await _music_player.fade_out_and_stop()
+	var outro_path: String = PlayerData.get_day_outro_scene_path(current_day)
+	if ResourceLoader.exists(outro_path):
+		SceneTransition.change_scene_to_file(outro_path)
+	else:
+		SceneTransition.change_scene_to_file(UPGRADE_SCENE_PATH)

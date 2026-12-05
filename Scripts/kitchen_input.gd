@@ -56,13 +56,25 @@ func _ready() -> void:
 	if stirrer and not stirrer.item_stuck.is_connected(_on_stirrer_item_stuck):
 		stirrer.item_stuck.connect(_on_stirrer_item_stuck)
 	_cursor_layer = CanvasLayer.new()
-	_cursor_layer.layer = 100
+	_cursor_layer.layer = 15
 	add_child(_cursor_layer)
 	_cursor_sprite = Sprite2D.new()
 	_cursor_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_cursor_sprite.visible = false
 	_cursor_layer.add_child(_cursor_sprite)
-	visibility_changed.connect(_update_tool_cursor)
+	visibility_changed.connect(_on_visibility_changed)
+	_update_tool_cursor()
+
+
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree():
+		if held != null:
+			_release_held()
+		if stirrer and stirrer.active:
+			for it in stirrer.release_all_stuck():
+				if prep_board:
+					prep_board.place_item(it)
+			stirrer.stop()
 	_update_tool_cursor()
 
 
@@ -102,7 +114,8 @@ func set_tool(new_tool: Tool) -> void:
 func _update_tool_cursor() -> void:
 	if _cursor_sprite == null:
 		return
-	var show_tool_cursor: bool = is_visible_in_tree() and (active_tool == Tool.SCISSORS or active_tool == Tool.SKEWER)
+	var is_paused: bool = get_tree() != null and get_tree().paused
+	var show_tool_cursor: bool = is_visible_in_tree() and not is_paused and (active_tool == Tool.SCISSORS or active_tool == Tool.SKEWER)
 	if show_tool_cursor:
 		if active_tool == Tool.SCISSORS:
 			_cursor_sprite.texture = SCISSORS_CURSOR_TEX
@@ -282,11 +295,14 @@ func _use_skewer(item: FriedItem) -> void:
 	# Complete skewer: combine into one skewered FriedItem with averaged progress.
 	var sum_a: float = 0.0
 	var sum_b: float = 0.0
+	var max_burn_mult: float = 1.0
 	for p in skewer_buffer:
 		sum_a += p.side_progress[FriedItem.SIDE_A]
 		sum_b += p.side_progress[FriedItem.SIDE_B]
+		max_burn_mult = maxf(max_burn_mult, p._last_burn_mult)
 		p.queue_free()
 	var finished := spawn_food(skewer_food, get_global_mouse_position())
+	finished._last_burn_mult = max_burn_mult
 	finished.side_progress[FriedItem.SIDE_A] = sum_a / float(need)
 	finished.side_progress[FriedItem.SIDE_B] = sum_b / float(need)
 	finished.make_skewered()

@@ -66,7 +66,7 @@ func _select_tab(index: int) -> void:
 func _refresh() -> void:
 	title_label.text = "End of Day %d - Upgrades" % PlayerData.day
 	money_label.text = "P %d" % PlayerData.money
-	next_day_button.text = "Start Day %d" % (PlayerData.day + 1)
+	next_day_button.text = "Finish Campaign" if PlayerData.day >= 9 else "Start Day %d" % (PlayerData.day + 1)
 
 	for child in cooking_list.get_children():
 		child.queue_free()
@@ -203,9 +203,13 @@ func _on_buy_pressed(stat_id: String) -> void:
 
 func _on_next_day_button_pressed() -> void:
 	var completed_day: int = maxi(PlayerData.day, 1)
+	if completed_day >= 9:
+		PlayerData.save_data()
+		get_tree().change_scene_to_file("res://Scenes/Main Menu.tscn")
+		return
 	PlayerData.advance_day()
-	var outro_path: String = PlayerData.get_day_outro_scene_path(completed_day)
-	if ResourceLoader.exists(outro_path):
-		get_tree().change_scene_to_file(outro_path)
+	var intro_path: String = PlayerData.get_day_intro_scene_path()
+	if ResourceLoader.exists(intro_path):
+		get_tree().change_scene_to_file(intro_path)
 	else:
 		get_tree().change_scene_to_file(PlayerData.get_day_scene_path())

@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cp5uahuiauagi"
+path="res://.godot/imported/day2_intro.dialogue-fcf0097da84aeecdd8730d9e0cede4b8.tres"
+
+[deps]
+
+source_file="res://Resources/dialogue/day2_intro.dialogue"
+dest_files=["res://.godot/imported/day2_intro.dialogue-fcf0097da84aeecdd8730d9e0cede4b8.tres"]
+
+[params]
+
+defaults=true

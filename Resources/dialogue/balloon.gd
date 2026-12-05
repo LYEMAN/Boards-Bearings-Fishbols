@@ -23,8 +23,8 @@
 ## A sound player for voice lines (if they exist).
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer
 @onready var portrait: TextureRect = $Balloon/Control2/Portrait
-@onready var text_container: HBoxContainer = $Balloon/MarginContainer/PanelContainer/MarginContainer/Control/HBoxContainer
-var _portrait_left_offset: float = 220.0
+@onready var text_margin: MarginContainer = $Balloon/MarginContainer/PanelContainer/MarginContainer/TextMargin
+var _portrait_left_margin: int = 220
 
 ## Temporary game states
 var temporary_game_states: Array = []
@@ -75,7 +75,7 @@ var mutation_cooldown: Timer = Timer.new()
 
 
 func _ready() -> void:
-	_portrait_left_offset = text_container.offset_left
+	_portrait_left_margin = text_margin.get_theme_constant("margin_left")
 	balloon.hide()
 	DialogueSoundPlayer.bind_dialogue_label(dialogue_label)
 	Engine.get_singleton("DialogueManager").mutated.connect(_on_mutated)
@@ -142,11 +142,11 @@ func apply_dialogue_line() -> void:
 	if not portrait_path.is_empty():
 		portrait.texture = load(portrait_path)
 		portrait.show()
-		text_container.offset_left = _portrait_left_offset
+		text_margin.add_theme_constant_override("margin_left", _portrait_left_margin)
 	else:
 		portrait.texture = null
 		portrait.hide()
-		text_container.offset_left = 0.0
+		text_margin.add_theme_constant_override("margin_left", 0)
 
 	dialogue_label.hide()
 	dialogue_label.dialogue_line = dialogue_line
@@ -218,6 +218,7 @@ func _resolve_portrait_path(line: DialogueLine) -> String:
 
 ## Go to the next line
 func next(next_id: String) -> void:
+	is_waiting_for_input = false
 	dialogue_line = await dialogue_resource.get_next_dialogue_line(next_id, temporary_game_states)
 
 

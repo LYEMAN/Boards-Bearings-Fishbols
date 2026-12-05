@@ -13,6 +13,7 @@ extends Node
 var _container: Node = null
 var _current_bg: CanvasItem = null
 var _active_tween: Tween = null
+var _fading_out: Array[CanvasItem] = []
 
 
 ## Registers a parent node whose CanvasItem children act as switchable backgrounds.
@@ -79,12 +80,18 @@ func show_bg(bg_name: String, fade_time: float = 0.25) -> void:
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 	if is_instance_valid(prev) and prev != target:
+		_fading_out.append(prev)
 		_active_tween.tween_property(prev, "modulate:a", 0.0, fade_time)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
-	await _active_tween.finished
+	var tw := _active_tween
+	await tw.finished
+	if tw != _active_tween:
+		return
 	if is_instance_valid(prev) and prev != _current_bg:
 		prev.visible = false
+		prev.modulate.a = 0.0
+	_fading_out.erase(prev)
 
 
 ## Fades out and hides all visible backgrounds under the registered container.
@@ -111,13 +118,19 @@ func hide_all(fade_time: float = 0.25) -> void:
 	_active_tween = create_tween()
 	_active_tween.set_parallel(true)
 	for item in visible_items:
+		_fading_out.append(item)
 		_active_tween.tween_property(item, "modulate:a", 0.0, fade_time)\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
-	await _active_tween.finished
+	var tw := _active_tween
+	await tw.finished
+	if tw != _active_tween:
+		return
 	for item in visible_items:
 		if is_instance_valid(item) and item != _current_bg:
 			item.visible = false
+			item.modulate.a = 0.0
+		_fading_out.erase(item)
 
 
 func _find_bg(bg_name: String) -> CanvasItem:
@@ -135,6 +148,11 @@ func _kill_tween() -> void:
 	if _active_tween != null and _active_tween.is_running():
 		_active_tween.kill()
 	_active_tween = null
+	for item in _fading_out:
+		if is_instance_valid(item) and item != _current_bg:
+			item.visible = false
+			item.modulate.a = 0.0
+	_fading_out.clear()
 
 
 func _on_container_exiting(container: Node) -> void:

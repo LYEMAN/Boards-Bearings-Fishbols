@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://8hgvauyem0dc"
+path="res://.godot/imported/Mr Smith - Ain’t No Wes Montgomery.mp3-8526ed0e0880a61b8f79b9f069358e01.mp3str"
+
+[deps]
+
+source_file="res://Sounds/music/Day Playlist/Mr Smith - Ain’t No Wes Montgomery.mp3"
+dest_files=["res://.godot/imported/Mr Smith - Ain’t No Wes Montgomery.mp3-8526ed0e0880a61b8f79b9f069358e01.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

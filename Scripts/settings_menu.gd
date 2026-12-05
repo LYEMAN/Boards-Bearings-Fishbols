@@ -30,6 +30,7 @@ var _listening_action: String = ""
 var _panel_target_pos: Vector2
 var _has_target_pos: bool = false
 var _slide_tween: Tween
+var _saved_muted: bool = false
 
 
 func _ready() -> void:
@@ -76,7 +77,7 @@ func _setup_audio_controls() -> void:
 	var linear: float = clampf(db_to_linear(db), 0.0, 1.0)
 	volume_slider.set_value_no_signal(linear)
 	volume_value_label.text = "%d%%" % roundi(linear * 100.0)
-	mute_check.set_pressed_no_signal(AudioServer.is_bus_mute(bus_idx))
+	mute_check.set_pressed_no_signal(_saved_muted)
 
 
 func _build_keybind_rows() -> void:
@@ -166,6 +167,7 @@ func _on_volume_slider_value_changed(value: float) -> void:
 
 
 func _on_mute_check_toggled(toggled_on: bool) -> void:
+	_saved_muted = toggled_on
 	var bus_idx: int = AudioServer.get_bus_index("Master")
 	if bus_idx != -1:
 		AudioServer.set_bus_mute(bus_idx, toggled_on or volume_slider.value <= 0.001)
@@ -174,6 +176,7 @@ func _on_mute_check_toggled(toggled_on: bool) -> void:
 
 func _on_reset_pressed() -> void:
 	_listening_action = ""
+	_saved_muted = false
 	InputMap.load_from_project_settings()
 	var bus_idx: int = AudioServer.get_bus_index("Master")
 	if bus_idx != -1:
@@ -220,9 +223,9 @@ func _load_settings() -> void:
 	var bus_idx: int = AudioServer.get_bus_index("Master")
 	if bus_idx != -1:
 		var vol: float = clampf(float(cfg.get_value("audio", "master_volume", 1.0)), 0.0, 1.0)
-		var muted: bool = bool(cfg.get_value("audio", "master_mute", false))
+		_saved_muted = bool(cfg.get_value("audio", "master_mute", false))
 		AudioServer.set_bus_volume_db(bus_idx, -80.0 if vol <= 0.001 else linear_to_db(vol))
-		AudioServer.set_bus_mute(bus_idx, muted or vol <= 0.001)
+		AudioServer.set_bus_mute(bus_idx, _saved_muted or vol <= 0.001)
 
 	for entry in REBINDABLE_ACTIONS:
 		var action_name: String = entry["action"]

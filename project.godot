@@ -22,6 +22,7 @@ PlayerData="*res://Scripts/player_data.gd"
 DialogueManager="*uid://c3rodes2l3gxb"
 BackgroundManager="*res://Scripts/background_manager.gd"
 DialogueSoundPlayer="*res://Scripts/dialogue_sound_player.gd"
+SceneTransition="*res://Scripts/scene_transition.gd"
 
 [dialogue_manager]
 
@@ -80,7 +81,7 @@ pause={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://Resources/dialogue/test.dialogue", "res://Resources/dialogue/intro.dialogue", "res://Resources/dialogue/skating_tutorial.dialogue", "res://Resources/dialogue/cooking_tutorial.dialogue", "res://Resources/dialogue/intro_2.dialogue")
+locale/translations_pot_files=PackedStringArray("res://Resources/dialogue/test.dialogue", "res://Resources/dialogue/intro.dialogue", "res://Resources/dialogue/skating_tutorial.dialogue", "res://Resources/dialogue/cooking_tutorial.dialogue", "res://Resources/dialogue/intro_2.dialogue", "res://Resources/dialogue/day2_intro.dialogue", "res://Resources/dialogue/day2_outro.dialogue", "res://Resources/dialogue/day3_intro.dialogue", "res://Resources/dialogue/day3_outro.dialogue", "res://Resources/dialogue/day4_intro.dialogue", "res://Resources/dialogue/day4_outro.dialogue", "res://Resources/dialogue/day5_intro.dialogue", "res://Resources/dialogue/day5_outro.dialogue", "res://Resources/dialogue/day6_intro.dialogue", "res://Resources/dialogue/day6_outro.dialogue", "res://Resources/dialogue/day7_intro.dialogue", "res://Resources/dialogue/day7_outro.dialogue", "res://Resources/dialogue/day8_intro.dialogue", "res://Resources/dialogue/day8_outro.dialogue", "res://Resources/dialogue/day9_intro.dialogue", "res://Resources/dialogue/day9_outro.dialogue")
 
 [layer_names]
 

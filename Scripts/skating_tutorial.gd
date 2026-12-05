@@ -59,6 +59,7 @@ var _complete_panel: PanelContainer
 
 
 func _ready() -> void:
+	OrderManager.clear_orders()
 	player = get_node_or_null(player_path) as Skater
 	if player and player.camera:
 		player.camera.make_current()
@@ -284,7 +285,10 @@ func _update_delivery_tutorial() -> void:
 			player.bank_combo()
 			var bonus: int = roundi(tip_pool)
 			tip_pool = 0.0
+			var prev_money: int = OrderManager.money
 			OrderManager.deliver(_tutorial_order, bonus)
+			OrderManager.money = prev_money
+			PlayerData.money = prev_money
 
 
 func _on_order_delivered(order: Order) -> void:

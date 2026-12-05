@@ -1,0 +1,24 @@
+~ start  
+do BackgroundManager.show_bg("bg_2", 0.4)
+You: The late morning sun is unfamiliar to your vampire-like skin. A thousand hours of monitor light seems to not have prepared you at all for the relentless rage of the sun.   
+
+You: Opening the groaning metal shutter of the stall, you are met with the smell of stale oil, vinegar, and onions. You drag your cooler into the shade of the stall, and open the freezer right next to the stove. 
+
+AJ: As you replace the stocks of stale frozen fishballs, tempura, and pre-made kwek-kwek, the cold freezer air soothes your burnt skin.  
+do BackgroundManager.show_bg("bg_1", 0.4)
+Emi: Yo, quit spacing out, someone’s gonna grab the cash register if you don't focus up. 
+
+You: You jump, smashing the top of your head against the top of the freezer. 
+
+Emi: I told you Miggy, AJ’s a weird kid.
+
+You: An unfamiliar person stands just behind the window frame of the stall. He is  lanky, yet seemingly well-built. He is much taller than both you and Emi. Stretched across his tanned, angular face is an anxiety-erasing smile.  
+
+Miguel: Hmmm… You really do resemble your cousin, huh! Well, anyways, names Miguel. Nice to meet you! 
+
+AJ: Likewise. 
+
+Emi: Introductions aside, you should really get going. Skaters are starting to fill the park. 
+
+You: You nod your head, and finish stocking the freezer, leaving you ready to start the day. 
+=> END

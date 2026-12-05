@@ -204,6 +204,10 @@ func _update_kk_batter() -> void:
 	if not is_instance_valid(_tracked_item):
 		_retry_kwek_kwek("Quail egg lost! Grab another one from the Kwek-Kwek container.")
 		return
+	if _tracked_item._oil != null or _tracked_item.doneness == FriedItem.Doneness.BURNT:
+		_tracked_item.queue_free()
+		_retry_kwek_kwek("Dip the quail egg in batter before frying! Grab a fresh one.")
+		return
 	if _tracked_item.has_batter:
 		_step_transitioning = true
 		stage = Stage.KK_COOK
