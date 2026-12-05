@@ -1,16 +1,16 @@
-﻿[gd_scene format=3]
+[gd_scene format=3 uid="uid://b0ajygnmq7myj"]
 
-[ext_resource type="Script" path="res://Scripts/day_cutscene.gd" id="1_cutscene"]
+[ext_resource type="Script" uid="uid://bmofuhbvxwtm3" path="res://Scripts/day_cutscene.gd" id="1_cutscene"]
 [ext_resource type="Texture2D" uid="uid://d3vqvulfu7wlv" path="res://Assets/kananan_bg.png" id="2_kananan"]
 
-[node name="Day5Intro" type="Node2D"]
+[node name="Day5Intro" type="Node2D" unique_id=942271829]
 script = ExtResource("1_cutscene")
 day_number = 5
 next_scene_path = "res://Scenes/Day 5.tscn"
 
-[node name="Backgrounds" type="Node2D" parent="."]
+[node name="Backgrounds" type="Node2D" parent="." unique_id=1839139837]
 
-[node name="bg_1" type="TextureRect" parent="Backgrounds"]
+[node name="bg_1" type="TextureRect" parent="Backgrounds" unique_id=358103534]
 offset_right = 1152.0
 offset_bottom = 648.0
 texture = ExtResource("2_kananan")

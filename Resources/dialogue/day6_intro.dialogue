@@ -1,2 +1,11 @@
-﻿~ start
+~ start  
+do DialogueSoundPlayer.stop_music() 
+do set_portraits_visible(true) 
+do BackgroundManager.show_bg("bg_1", 0.4) 
+
+You: You did not sleep at all. You sent text messages to both Emi and Miguel, but they remain unopened. 
+
+You: You feel like the world is crashing down around you. But for some reason, the stall gives you respite. It gives you a small ember of strength, just enough to continue. 
+
+You: You open the shutter door, with weak hands. You can't stop now.  
 => END

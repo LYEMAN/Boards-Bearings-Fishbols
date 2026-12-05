@@ -1,2 +1,8 @@
-﻿~ start
+~ start 
+do BackgroundManager.show_bg("bg_1", 0.4)  
+
+You: Just 1 more day. 1 more day, then I can clear this all up. 
+
+You: Lets keep going AJ. You've got this. 
+
 => END

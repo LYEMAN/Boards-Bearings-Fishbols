@@ -12,10 +12,16 @@ extends Node
 ##   DialogueSoundPlayer.stop_typing_sound()
 
 const DEFAULT_SOUND: AudioStream = preload("res://Sounds/dialogue.mp3")
+const DIALOGUE_MUSIC: AudioStream = preload("res://Sounds/music/dialogue.mp3")
+const SILENT_DB: float = -80.0
 
 @export var volume_db: float = -6.0
+@export var music_volume_db: float = -8.0
 
 var _player: AudioStreamPlayer
+var _music_player: AudioStreamPlayer
+var _music_tween: Tween = null
+var _music_should_loop: bool = false
 var _should_loop: bool = false
 var _bound_label: Node = null
 
@@ -27,6 +33,15 @@ func _ready() -> void:
 	_player.volume_db = volume_db
 	_player.finished.connect(_on_audio_finished)
 	add_child(_player)
+
+	_music_player = AudioStreamPlayer.new()
+	var music_stream := DIALOGUE_MUSIC
+	if music_stream is AudioStreamMP3:
+		music_stream.loop = true
+	_music_player.stream = music_stream
+	_music_player.volume_db = SILENT_DB
+	_music_player.finished.connect(_on_music_finished)
+	add_child(_music_player)
 
 
 ## Binds a DialogueLabel so the dialogue noise plays for as long as its text is typing out.
@@ -89,6 +104,70 @@ func stop_typing_sound() -> void:
 	_should_loop = false
 	if _player and _player.playing:
 		_player.stop()
+
+
+## Starts looping `custom_stream` (or `Sounds/music/dialogue.mp3` by default) with an optional fade-in.
+func start_music(fade_in: float = 0.5, custom_stream: AudioStream = null) -> void:
+	if _music_player == null:
+		return
+	var target_stream: AudioStream = custom_stream if custom_stream != null else DIALOGUE_MUSIC
+	if target_stream == null:
+		return
+	if target_stream is AudioStreamMP3:
+		target_stream.loop = true
+	_music_should_loop = true
+	_kill_music_tween()
+	if _music_player.stream != target_stream:
+		_music_player.stop()
+		_music_player.stream = target_stream
+	if not _music_player.playing:
+		_music_player.volume_db = SILENT_DB if fade_in > 0.0 else music_volume_db
+		_music_player.play()
+	if fade_in > 0.0:
+		_music_tween = create_tween()
+		_music_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		_music_tween.tween_property(_music_player, "volume_db", music_volume_db, fade_in)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_music_player.volume_db = music_volume_db
+
+
+## Stops `Sounds/music/dialogue.mp3` with an optional fade-out.
+func stop_music(fade_out: float = 0.5) -> void:
+	_music_should_loop = false
+	_kill_music_tween()
+	if _music_player == null or not _music_player.playing:
+		return
+	if fade_out > 0.0:
+		var tw := create_tween()
+		_music_tween = tw
+		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		tw.tween_property(_music_player, "volume_db", SILENT_DB, fade_out)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await tw.finished
+		if tw == _music_tween and not _music_should_loop and is_instance_valid(_music_player):
+			_music_player.stop()
+	else:
+		_music_player.stop()
+
+
+## Convenience toggle callable from `.dialogue` files: `do DialogueSoundPlayer.set_music_enabled(false)`.
+func set_music_enabled(enabled: bool, fade_time: float = 0.5) -> void:
+	if enabled:
+		start_music(fade_time)
+	else:
+		await stop_music(fade_time)
+
+
+func _kill_music_tween() -> void:
+	if _music_tween != null and _music_tween.is_running():
+		_music_tween.kill()
+	_music_tween = null
+
+
+func _on_music_finished() -> void:
+	if _music_should_loop and _music_player.stream != null:
+		_music_player.play()
 
 
 func _on_label_started_typing(sound: AudioStream) -> void:

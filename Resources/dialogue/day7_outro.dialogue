@@ -1,2 +1,14 @@
-﻿~ start
+~ start 
+
+do BackgroundManager.show_bg("bg_1", 0.4)  
+
+You: As you close the shop, you feel your phone vibrate. 
+
+You: It's a message from Emi. 
+
+You: It reads: “Wait for me at the park, Ill come by Monday.” 
+
+You: Just 2 days away. 
+
+
 => END

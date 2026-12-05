@@ -1,18 +1,47 @@
-﻿[gd_scene format=3]
+[gd_scene format=3 uid="uid://0jdnxnyq505q"]
 
-[ext_resource type="Script" path="res://Scripts/day_cutscene.gd" id="1_cutscene"]
+[ext_resource type="Script" uid="uid://bmofuhbvxwtm3" path="res://Scripts/day_cutscene.gd" id="1_cutscene"]
 [ext_resource type="Texture2D" uid="uid://d3vqvulfu7wlv" path="res://Assets/kananan_bg.png" id="2_kananan"]
+[ext_resource type="AudioStream" uid="uid://bdgylsvpidrjo" path="res://Sounds/music/day9.mp3" id="3_day9_music"]
+[ext_resource type="FontFile" uid="uid://bvcuoie2uic4e" path="res://Fonts/Silver.ttf" id="4_silver"]
 
-[node name="Day9Outro" type="Node2D"]
+[node name="Day9Outro" type="Node2D" unique_id=2123223032]
 script = ExtResource("1_cutscene")
 day_number = 9
 is_outro = true
-next_scene_path = "res://Scenes/upgrade_screen.tscn"
+custom_music = ExtResource("3_day9_music")
+next_scene_path = "res://Scenes/Main Menu.tscn"
 
-[node name="Backgrounds" type="Node2D" parent="."]
+[node name="Backgrounds" type="Node2D" parent="." unique_id=973198878]
 
-[node name="bg_1" type="TextureRect" parent="Backgrounds"]
+[node name="bg_1" type="TextureRect" parent="Backgrounds" unique_id=911500279]
 offset_right = 1152.0
 offset_bottom = 648.0
 texture = ExtResource("2_kananan")
 expand_mode = 1
+
+[node name="bg_2" type="ColorRect" parent="Backgrounds" unique_id=340497360]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0, 0, 0, 1)
+
+[node name="bg_3" type="ColorRect" parent="Backgrounds" unique_id=949021708]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0, 0, 0, 1)
+
+[node name="ThankYouLabel" type="Label" parent="Backgrounds/bg_3" unique_id=1956605929]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_silver")
+theme_override_font_sizes/font_size = 72
+text = "Thank you for playing!"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,2 +1,10 @@
-﻿~ start
+~ start 
+
+do BackgroundManager.show_bg("bg_1", 0.4)  
+
+You: You feel an impending sense of dread encroaching.  
+
+You: This is no time to get wet feet AJ. Hang in there. 
+
+
 => END

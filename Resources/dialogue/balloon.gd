@@ -14,6 +14,9 @@
 ## If all other input is blocked as long as dialogue is shown.
 @export var will_block_other_input: bool = true
 
+## If true, hides character portraits and expands the text container to full width.
+@export var hide_portraits: bool = false
+
 ## The action to use for advancing the dialogue
 @export var next_action: StringName = &"ui_accept"
 
@@ -183,10 +186,24 @@ func apply_dialogue_line() -> void:
 		balloon.grab_focus()
 
 
+## Toggle portraits dynamically from dialogue via `set hide_portraits = true/false`
+## or `do set_portraits_visible(false/true)`.
+func set_portraits_visible(should_show: bool) -> void:
+	hide_portraits = not should_show
+	if hide_portraits and is_instance_valid(portrait):
+		portrait.texture = null
+		portrait.hide()
+		if is_instance_valid(text_margin):
+			text_margin.add_theme_constant_override("margin_left", 0)
+
+
 ## Resolve portrait texture path using "%s_%s.png" (character, emotion), defaulting to "neutral".
 func _resolve_portrait_path(line: DialogueLine) -> String:
-	if line.character.is_empty():
+	if hide_portraits or line.character.is_empty():
 		return ""
+	for state in temporary_game_states:
+		if state is Object and "hide_portraits" in state and state.hide_portraits:
+			return ""
 
 	var emotion: String = "neutral"
 	if line.has_tag("emotion"):

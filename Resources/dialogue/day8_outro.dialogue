@@ -1,2 +1,9 @@
-﻿~ start
+~ start 
+
+do BackgroundManager.show_bg("bg_1", 0.4)  
+
+You: Your skin crawls under your shirt. You no longer feel tired from working the stall, but the emotional weight of everything that happened is crushing
+
+You: Hastily, you put all the gear away, lock the stall, and make your way home. 
+
 => END
