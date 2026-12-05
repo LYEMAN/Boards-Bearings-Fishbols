@@ -32,6 +32,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	SceneTransition.stop_tutorial_music()
 	get_tree().paused = false
 	pause_layer.visible = false
 	OrderManager.clear_orders()

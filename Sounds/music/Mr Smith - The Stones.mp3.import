@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://v4e4pqydx16"
+path="res://.godot/imported/Mr Smith - The Stones.mp3-db8400888b02a4909f8d47e612759d45.mp3str"
+
+[deps]
+
+source_file="res://Sounds/music/Mr Smith - The Stones.mp3"
+dest_files=["res://.godot/imported/Mr Smith - The Stones.mp3-db8400888b02a4909f8d47e612759d45.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

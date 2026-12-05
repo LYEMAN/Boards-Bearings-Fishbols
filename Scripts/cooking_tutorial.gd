@@ -61,6 +61,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	SceneTransition.start_tutorial_music()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	OrderManager.clear_orders()
 	OrderManager.paused = true
@@ -486,6 +487,7 @@ func _build_tutorial_ui() -> void:
 
 
 func _on_continue_pressed() -> void:
+	SceneTransition.stop_tutorial_music()
 	if PlayerData.day < 1:
 		PlayerData.day = 1
 		PlayerData.save_data()

@@ -2,9 +2,9 @@
 
 [ext_resource type="Theme" uid="uid://cahivcytun74k" path="res://Scenes/menu.tres" id="1_hcxxy"]
 [ext_resource type="Script" uid="uid://gs1qlxp680cr" path="res://Scripts/main_menu.gd" id="2_eotax"]
-[ext_resource type="Texture2D" uid="uid://cfryl4riupa5t" path="res://Assets/Logo.png" id="2_ur25d"]
 [ext_resource type="Texture2D" uid="uid://b1chgpsf380h2" path="res://icon.svg" id="4_eotax"]
 [ext_resource type="PackedScene" uid="uid://stsnnq3h5rix" path="res://Scenes/animated_button.tscn" id="4_udm2q"]
+[ext_resource type="PackedScene" path="res://Scenes/skating_bg_backdrop.tscn" id="5_bg"]
 
 [node name="Control" type="Control" unique_id=1024662452]
 layout_mode = 3
@@ -25,14 +25,10 @@ z_index = -1
 position = Vector2(960, 532)
 zoom = Vector2(0.6, 0.6)
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=417166276]
-z_index = -2
-custom_minimum_size = Vector2(1920, 1080)
-layout_mode = 0
-offset_top = -8.0
-offset_right = 1920.0
-offset_bottom = 1072.0
-texture = ExtResource("2_ur25d")
+[node name="SkatingBgBackdrop" parent="." unique_id=417166276 instance=ExtResource("5_bg")]
+z_index = -5
+position = Vector2(-98.00001, 23)
+scale = Vector2(7.5, 7.5)
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1869631961]
 visible = false

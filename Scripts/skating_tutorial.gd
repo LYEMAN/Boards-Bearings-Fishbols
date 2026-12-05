@@ -59,6 +59,7 @@ var _complete_panel: PanelContainer
 
 
 func _ready() -> void:
+	SceneTransition.start_tutorial_music()
 	OrderManager.clear_orders()
 	player = get_node_or_null(player_path) as Skater
 	if player and player.camera:
@@ -245,8 +246,9 @@ func _begin_delivery_tutorial() -> void:
 	for old in OrderManager.orders.duplicate():
 		OrderManager.orders.erase(old)
 	_tutorial_order = OrderManager.create_ready_order(
-		"Kuya Ben", Color("2a9d8f"), { &"fishball": 10 }, 180.0
+		"Luciel", Color("2a9d8f"), { &"fishball": 10 }, 180.0
 	)
+	_tutorial_order.customer_texture = preload("res://Assets/customers/male_customer1.png")
 
 	# Spawn the customer a short skate away on flat ground inside our compact park.
 	var p_local_x: float = to_local(player.global_position).x if player else 0.0
@@ -262,7 +264,7 @@ func _begin_delivery_tutorial() -> void:
 	_objective_title.text = "DELIVER THE FISHBALLS"
 	_objective_body.add_theme_color_override("font_color", Color.WHITE)
 	_hud.set_pool(0, true)
-	_hud.show_toast("10x Fishballs bagged! Skate them to Kuya Ben!", Color("8cff8c"))
+	_hud.show_toast("10x Fishballs bagged! Skate them to Luciel!", Color("8cff8c"))
 
 
 func _update_delivery_tutorial() -> void:
@@ -399,14 +401,28 @@ func _on_combo_lost(_points: int, _reason: String) -> void:
 
 
 func _update_deliveries_hud() -> void:
-	if stage == Stage.DELIVERY_TUTORIAL and is_instance_valid(_tutorial_npc) and _tutorial_npc.mode == DeliveryNPC.Mode.WAITING and _tutorial_order:
-		var dx: float = _tutorial_npc.global_position.x - (player.global_position.x if player else 0.0)
-		var arrow := "<-" if dx < 0.0 else "->"
-		_hud.set_deliveries("#%d %s  [READY]  %s %dm" % [
-			_tutorial_order.id, _tutorial_order.customer_name, arrow, roundi(absf(dx) / pixels_per_meter)
-		])
-	else:
-		_hud.set_deliveries("Follow Emi's tutorial prompts!")
+	if _hud == null:
+		return
+	var entries: Array[Dictionary] = []
+	if stage == Stage.DELIVERY_TUTORIAL and is_instance_valid(_tutorial_npc) and _tutorial_npc.mode == DeliveryNPC.Mode.WAITING and _tutorial_order and _tutorial_order.state == Order.State.READY:
+		var vp := get_viewport()
+		var vp_size: Vector2 = vp.get_visible_rect().size
+		var screen_pos: Vector2 = vp.get_canvas_transform() * _tutorial_npc.global_position
+		if vp_size.x > 0.0:
+			if screen_pos.x < 0.0 or screen_pos.x > vp_size.x:
+				entries.append({
+					"order": _tutorial_order,
+					"is_left": screen_pos.x < 0.0,
+					"screen_y": screen_pos.y,
+				})
+		else:
+			var dx: float = _tutorial_npc.global_position.x - (player.global_position.x if player else 0.0)
+			entries.append({
+				"order": _tutorial_order,
+				"is_left": dx < 0.0,
+				"screen_y": 240.0,
+			})
+	_hud.update_customer_navigators(entries)
 
 
 # ---------------------------------------------------------------- Tutorial UI builders
