@@ -16,7 +16,7 @@ extends Node2D
 		size = value
 		queue_redraw()
 ## Show locked containers (greyed out) instead of hiding them.
-@export var show_when_locked: bool = true
+@export var show_when_locked: bool = false
 
 var hovered: bool = false:
 	set(value):

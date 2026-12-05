@@ -24,7 +24,8 @@ func rebuild() -> void:
 			if child is IngredientContainer:
 				remove_child(child)
 				child.queue_free()
-		for food in FoodCatalog.all():
+		var foods: Array[FoodData] = FoodCatalog.all() if Engine.is_editor_hint() else FoodCatalog.unlocked()
+		for food in foods:
 			var c := IngredientContainer.new()
 			c.name = "%sContainer" % str(food.id).to_pascal_case()
 			c.food = food
@@ -37,7 +38,7 @@ func rebuild() -> void:
 func get_containers() -> Array[IngredientContainer]:
 	var result: Array[IngredientContainer] = []
 	for child in get_children():
-		if child is IngredientContainer:
+		if child is IngredientContainer and (Engine.is_editor_hint() or child.visible):
 			result.append(child)
 	return result
 

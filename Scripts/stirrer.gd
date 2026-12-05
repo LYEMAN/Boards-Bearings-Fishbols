@@ -19,7 +19,8 @@ var _shape: CollisionShape2D
 
 func _ready() -> void:
 	sync_to_physics = true
-	collision_layer = 4
+	# Scooper has no physics collision so it never knocks food around in the wok.
+	collision_layer = 0
 	collision_mask = 0
 	_shape = CollisionShape2D.new()
 	var circle := CircleShape2D.new()
@@ -34,13 +35,11 @@ func start(at: Vector2) -> void:
 	active = true
 	target = at
 	global_position = at
-	_shape.set_deferred("disabled", false)
 	visible = true
 
 
 func stop() -> FriedItem:
 	active = false
-	_shape.set_deferred("disabled", true)
 	visible = false
 	return release_stuck()
 
@@ -73,9 +72,9 @@ func _physics_process(_delta: float) -> void:
 
 func _stick(item: FriedItem) -> void:
 	stuck_item = item
-	item.hold()
-	# Don't collide with the stirrer itself while stuck to it.
-	item.collision_mask = 2
+	# Disable both the stirrer body and the carried item's collision so nothing in the wok gets knocked away.
+	_shape.set_deferred("disabled", true)
+	item.hold(false)
 	item.hold_target = global_position
 	item_stuck.emit(item)
 
@@ -94,7 +93,7 @@ func _find_item_to_stick() -> FriedItem:
 	var best_dist: float = INF
 	for hit in get_world_2d().direct_space_state.intersect_shape(query, 8):
 		var body = hit.collider
-		if body is FriedItem and not body.is_queued_for_deletion() and not body.is_plated and not body.is_held:
+		if body is FriedItem and not body.is_queued_for_deletion() and not body.is_plated and not body.is_on_board and not body.is_held and body.doneness != FriedItem.Doneness.RAW:
 			var d: float = body.global_position.distance_squared_to(global_position)
 			if d < best_dist:
 				best_dist = d

@@ -4,14 +4,17 @@ extends CanvasLayer
 ## Built in code so it adapts to the FoodCatalog and to live orders.
 
 @export var kitchen: KitchenInput
-@export var tray: ServingTray
 @export var stove: Stove
+@export var plastic_cup: ServingContainer
+@export var paper_bag: ServingContainer
+@export var skewer_stand: ServingContainer
 
 var _money_label: Label
 var _toast: Label
 var _tickets_box: VBoxContainer
 var _ticket_bars: Dictionary = {}  # Order -> ProgressBar
-var _heat_buttons: Array[Button] = []
+var _stove_knob: StoveKnob
+var _tool_buttons: Array[Button] = []
 var _temp_bar: ProgressBar
 var _temp_label: Label
 var _toast_tween: Tween
@@ -32,10 +35,17 @@ func _ready() -> void:
 	OrderManager.order_ready.connect(_on_order_ready)
 	OrderManager.order_delivered.connect(_on_order_delivered)
 	OrderManager.order_failed.connect(_on_order_failed)
-	if tray:
-		tray.contents_changed.connect(_rebuild_tickets)
+	if plastic_cup:
+		plastic_cup.contents_changed.connect(_rebuild_tickets)
+	if paper_bag:
+		paper_bag.contents_changed.connect(_rebuild_tickets)
+	if skewer_stand:
+		skewer_stand.contents_changed.connect(_rebuild_tickets)
 	if stove:
-		stove.level_changed.connect(_on_stove_level_changed)
+		stove.knob_changed.connect(_on_stove_knob_changed)
+	if kitchen:
+		kitchen.tool_changed.connect(_on_tool_changed)
+		kitchen.action_feedback.connect(_on_action_feedback)
 	_rebuild_tickets()
 	_announce_new_foods.call_deferred()
 
@@ -94,7 +104,7 @@ func _build_top_bar(root: Control) -> void:
 	panel.add_child(hbox)
 	_money_label = _label("P %d" % OrderManager.money, 22, Color("ffd166"))
 	hbox.add_child(_money_label)
-	hbox.add_child(_label("LMB drag: move food / stir    RMB: flip    Drop on tray, then Bag it", 14, Color(1, 1, 1, 0.7)))
+	hbox.add_child(_label("1-3: Tools    LMB drag: move / prep / pack    RMB: flip", 14, Color(1, 1, 1, 0.7)))
 
 	_toast = _label("", 20)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -131,26 +141,32 @@ func _build_stove(root: Control) -> void:
 	hbox.add_theme_constant_override("separation", 6)
 	panel.add_child(hbox)
 	hbox.add_child(_label("Stove:", 16, Color("ffd166")))
-	var group := ButtonGroup.new()
-	for i in Stove.LEVEL_NAMES.size():
-		var b := Button.new()
-		b.text = Stove.LEVEL_NAMES[i]
-		b.toggle_mode = true
-		b.button_group = group
-		b.focus_mode = Control.FOCUS_NONE
-		b.button_pressed = stove != null and stove.level == i
-		b.pressed.connect(func(): if stove: stove.set_level(i as Stove.Level))
-		hbox.add_child(b)
-		_heat_buttons.append(b)
+	_stove_knob = StoveKnob.new()
+	_stove_knob.value = stove.knob_value if stove else 0.6
+	_stove_knob.value_changed.connect(func(v: float): if stove: stove.set_knob(v))
+	hbox.add_child(_stove_knob)
 	_temp_label = _label("Oil: -", 14)
 	_temp_label.custom_minimum_size = Vector2(110, 0)
 	hbox.add_child(_temp_label)
 	_temp_bar = ProgressBar.new()
 	_temp_bar.max_value = 1.0
 	_temp_bar.show_percentage = false
-	_temp_bar.custom_minimum_size = Vector2(140, 18)
+	_temp_bar.custom_minimum_size = Vector2(120, 18)
 	_temp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hbox.add_child(_temp_bar)
+
+	hbox.add_child(_label("   Tools:", 16, Color("ffd166")))
+	var tool_group := ButtonGroup.new()
+	for i in KitchenInput.TOOL_NAMES.size():
+		var tb := Button.new()
+		tb.text = "%d:%s" % [i + 1, KitchenInput.TOOL_NAMES[i]]
+		tb.toggle_mode = true
+		tb.button_group = tool_group
+		tb.focus_mode = Control.FOCUS_NONE
+		tb.button_pressed = kitchen != null and kitchen.active_tool == i
+		tb.pressed.connect(func(): if kitchen: kitchen.set_tool(i as KitchenInput.Tool))
+		hbox.add_child(tb)
+		_tool_buttons.append(tb)
 
 
 # ---------------------------------------------------------------- tickets
@@ -171,6 +187,17 @@ func _rebuild_tickets() -> void:
 		_tickets_box.add_child(_make_ticket(order))
 
 
+func _containers() -> Array:
+	var list: Array = []
+	if plastic_cup:
+		list.append(plastic_cup)
+	if paper_bag:
+		list.append(paper_bag)
+	if skewer_stand:
+		list.append(skewer_stand)
+	return list
+
+
 func _make_ticket(order: Order) -> Control:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
@@ -186,13 +213,24 @@ func _make_ticket(order: Order) -> Control:
 	panel.add_child(vbox)
 	vbox.add_child(_label("#%d  %s" % [order.id, order.customer_name], 14, Color.BLACK))
 
+	var containers := _containers()
 	if order.state == Order.State.ACCEPTED:
 		for id in order.items:
 			var food := FoodCatalog.get_food(id)
-			var have: int = tray.count(id) if tray else 0
+			var have: int = 0
+			var where := "packed"
+			if food.serve_in == FoodData.ServeContainer.PLASTIC_CUP and plastic_cup:
+				have = plastic_cup.count(id)
+				where = "in cup"
+			elif food.serve_in == FoodData.ServeContainer.PAPER_BAG and paper_bag:
+				have = paper_bag.count(id)
+				where = "in bag"
+			elif skewer_stand:
+				have = skewer_stand.count(id)
+				where = "on stick"
 			var need: int = order.items[id]
 			var color := Color("1b7a2a") if have >= need else Color("8a1c1c")
-			vbox.add_child(_label("  %s  %d / %d on tray" % [food.display_name, mini(have, need), need], 13, color))
+			vbox.add_child(_label("  %s  %d / %d %s" % [food.display_name, mini(have, need), need, where], 13, color))
 	else:
 		vbox.add_child(_label("  Bagged: %s" % order.describe(), 13, Color.BLACK))
 		vbox.add_child(_label("  Ready for delivery!", 13, Color("1b7a2a")))
@@ -208,8 +246,8 @@ func _make_ticket(order: Order) -> Control:
 		var bag := Button.new()
 		bag.text = "Bag it"
 		bag.focus_mode = Control.FOCUS_NONE
-		bag.disabled = not OrderManager.can_bag(order, tray)
-		bag.pressed.connect(func(): OrderManager.bag(order, tray))
+		bag.disabled = not OrderManager.can_bag(order, containers)
+		bag.pressed.connect(func(): OrderManager.bag(order, containers))
 		vbox.add_child(bag)
 	return panel
 
@@ -224,9 +262,19 @@ func _on_order_accepted(_order: Order) -> void:
 	_rebuild_tickets()
 
 
-func _on_stove_level_changed(new_level: Stove.Level) -> void:
-	if new_level >= 0 and new_level < _heat_buttons.size():
-		_heat_buttons[new_level].set_pressed_no_signal(true)
+func _on_stove_knob_changed(new_value: float) -> void:
+	if _stove_knob:
+		_stove_knob.value = new_value
+
+
+func _on_tool_changed(new_tool: KitchenInput.Tool) -> void:
+	if new_tool >= 0 and new_tool < _tool_buttons.size():
+		_tool_buttons[new_tool].set_pressed_no_signal(true)
+
+
+func _on_action_feedback(message: String, ok: bool) -> void:
+	if not message.is_empty():
+		show_toast(message, Color("b8f5b0") if ok else Color("ffd166"))
 
 
 func _on_order_ready(order: Order) -> void:

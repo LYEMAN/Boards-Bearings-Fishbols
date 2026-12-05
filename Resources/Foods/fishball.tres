@@ -9,4 +9,6 @@ container_color = Color(0.227, 0.482, 0.835, 1)
 raw_color = Color(0.94902, 0.937255, 0.901961, 1)
 golden_color = Color(0.85098, 0.588235, 0.168627, 1)
 burnt_color = Color(0.168627, 0.101961, 0.054902, 1)
+order_min = 1
+order_step = 1
 order_weight = 1.5

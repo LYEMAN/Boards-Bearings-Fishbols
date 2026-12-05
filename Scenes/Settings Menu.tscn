@@ -1,0 +1,177 @@
+[gd_scene format=3 uid="uid://bry071sxykkuo"]
+
+[ext_resource type="Theme" uid="uid://cahivcytun74k" path="res://Scenes/menu.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://bjxbv5sprsgu7" path="res://Scripts/settings_menu.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://cfryl4riupa5t" path="res://Assets/Logo.png" id="3_bg"]
+[ext_resource type="PackedScene" uid="uid://stsnnq3h5rix" path="res://Scenes/animated_button.tscn" id="4_btn"]
+
+[node name="SettingsMenu" type="Control" unique_id=1187131155]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1667492561]
+z_index = -2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dimmer" type="ColorRect" parent="." unique_id=774117326]
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.02, 0.1, 0.55)
+
+[node name="Panel" type="Panel" parent="." unique_id=1348917984]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -308.0
+offset_right = 380.0
+offset_bottom = 292.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=1926968165]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=392789629]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=809751268]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87451, 0.768627, 0.113725, 1)
+theme_override_font_sizes/font_size = 34
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer" unique_id=1865816646]
+layout_mode = 2
+
+[node name="AudioSection" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer" unique_id=1786635362]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="AudioHeader" type="Label" parent="Panel/MarginContainer/VBoxContainer/AudioSection" unique_id=831402687]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87451, 0.768627, 0.113725, 1)
+theme_override_font_sizes/font_size = 22
+text = "Audio"
+
+[node name="MasterRow" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer/AudioSection" unique_id=201058114]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="VolumeLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/AudioSection/MasterRow" unique_id=2077096913]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Master Volume"
+
+[node name="VolumeSlider" type="HSlider" parent="Panel/MarginContainer/VBoxContainer/AudioSection/MasterRow" unique_id=1201513601]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="VolumeValue" type="Label" parent="Panel/MarginContainer/VBoxContainer/AudioSection/MasterRow" unique_id=276716084]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MuteRow" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer/AudioSection" unique_id=338475746]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MuteLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/AudioSection/MuteRow" unique_id=1953340297]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Mute Audio"
+
+[node name="MuteCheck" type="CheckButton" parent="Panel/MarginContainer/VBoxContainer/AudioSection/MuteRow" unique_id=578926453]
+layout_mode = 2
+focus_mode = 0
+
+[node name="HSeparator2" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer" unique_id=176142596]
+layout_mode = 2
+
+[node name="KeybindsSection" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer" unique_id=150702851]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="KeybindsHeader" type="Label" parent="Panel/MarginContainer/VBoxContainer/KeybindsSection" unique_id=1640365749]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87451, 0.768627, 0.113725, 1)
+theme_override_font_sizes/font_size = 22
+text = "Controls"
+
+[node name="KeybindsScroll" type="ScrollContainer" parent="Panel/MarginContainer/VBoxContainer/KeybindsSection" unique_id=1387394281]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="KeybindsList" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/KeybindsSection/KeybindsScroll" unique_id=77895128]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="HintLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=285788102]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.78)
+theme_override_font_sizes/font_size = 14
+text = "Click a keybind to rebind it. Press Esc to cancel."
+horizontal_alignment = 1
+
+[node name="FooterButtons" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer" unique_id=162764504]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="ResetButton" parent="Panel/MarginContainer/VBoxContainer/FooterButtons" unique_id=815505238 instance=ExtResource("4_btn")]
+custom_minimum_size = Vector2(220, 60)
+layout_mode = 2
+text = "Reset Defaults"
+
+[node name="BackButton" parent="Panel/MarginContainer/VBoxContainer/FooterButtons" unique_id=1526723290 instance=ExtResource("4_btn")]
+custom_minimum_size = Vector2(220, 60)
+layout_mode = 2
+text = "Back"
+
+[connection signal="value_changed" from="Panel/MarginContainer/VBoxContainer/AudioSection/MasterRow/VolumeSlider" to="." method="_on_volume_slider_value_changed"]
+[connection signal="toggled" from="Panel/MarginContainer/VBoxContainer/AudioSection/MuteRow/MuteCheck" to="." method="_on_mute_check_toggled"]
+[connection signal="pressed" from="Panel/MarginContainer/VBoxContainer/FooterButtons/ResetButton" to="." method="_on_reset_pressed"]
+[connection signal="pressed" from="Panel/MarginContainer/VBoxContainer/FooterButtons/BackButton" to="." method="_on_back_pressed"]

@@ -10,7 +10,8 @@ extends Node2D
 
 func _enter_tree() -> void:
 	# Runs before the children's _ready, so the shelf/orders see the right day.
-	FoodCatalog.day_override = debug_day
+	if debug_day > 0:
+		FoodCatalog.day_override = debug_day
 
 
 func _unhandled_input(event: InputEvent) -> void:
