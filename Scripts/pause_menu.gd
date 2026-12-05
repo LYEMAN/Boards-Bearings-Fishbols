@@ -8,6 +8,7 @@ signal resume_requested
 
 @onready var panel: Panel = $Panel
 @onready var buttons_container: VBoxContainer = $Panel/VBoxContainer
+@onready var trick_guide_menu: Control = $TrickGuideMenu
 @onready var settings_menu: Control = $SettingsMenu
 
 var _panel_target_pos: Vector2
@@ -18,6 +19,9 @@ var _active_tweens: Array[Tween] = []
 
 func play_slide_in() -> void:
 	_kill_tweens()
+	trick_guide_menu.visible = false
+	settings_menu.visible = false
+
 	if not _has_target_pos:
 		panel.modulate.a = 0.0
 		await get_tree().process_frame
@@ -70,13 +74,27 @@ func _slide_in(node: CanvasItem, target_pos: Vector2, distance: float, delay: fl
 func _unhandled_input(event: InputEvent) -> void:
 	if is_visible_in_tree() and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		if settings_menu.visible:
+		if trick_guide_menu.visible:
+			trick_guide_menu.visible = false
+		elif settings_menu.visible:
 			settings_menu.visible = false
 		else:
 			resume_requested.emit()
 
 
+func _on_trick_guide_pressed() -> void:
+	settings_menu.visible = false
+	trick_guide_menu.visible = true
+	if trick_guide_menu.has_method("play_slide_in"):
+		trick_guide_menu.play_slide_in()
+
+
+func _on_trick_guide_back_pressed() -> void:
+	trick_guide_menu.visible = false
+
+
 func _on_settings_pressed() -> void:
+	trick_guide_menu.visible = false
 	settings_menu.visible = true
 	if settings_menu.has_method("play_slide_in"):
 		settings_menu.play_slide_in()
@@ -88,6 +106,7 @@ func _on_settings_back_pressed() -> void:
 
 func _on_return_pressed() -> void:
 	_kill_tweens()
+	trick_guide_menu.visible = false
 	settings_menu.visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -98,5 +117,6 @@ func _on_return_pressed() -> void:
 
 func _on_resume_pressed() -> void:
 	_kill_tweens()
+	trick_guide_menu.visible = false
 	settings_menu.visible = false
 	resume_requested.emit()
